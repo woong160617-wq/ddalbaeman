@@ -248,5 +248,35 @@
     "license": "MIT",
     "file": "yoga-layout-3.2.1.txt",
     "source": "https://raw.githubusercontent.com/facebook/yoga/v3.2.1/LICENSE"
+  },
+  {
+    "package": "@unpic/core",
+    "version": "1.0.3",
+    "license": "MIT",
+    "file": "_unpic_core-1.0.3.txt",
+    "source": "https://raw.githubusercontent.com/ascorbic/unpic-img/35df62b9aa22cc9e6ede939eb443023cd9179f60/README.md",
+    "kind": "declaration-and-standard-text",
+    "reviewed": "2026-09-07",
+    "scope": "The tag @unpic/core@1.0.3 resolves to commit 35df62b9aa22cc9e6ede939eb443023cd9179f60. Its packages/core/package.json declares version 1.0.3 and MIT."
+  },
+  {
+    "package": "unpic",
+    "version": "4.2.2",
+    "license": "MIT",
+    "file": "unpic-4.2.2.txt",
+    "source": "https://raw.githubusercontent.com/ascorbic/unpic/eefd6174338cc1377f8f238b84af94f48acd6da4/package.json",
+    "kind": "declaration-and-standard-text",
+    "reviewed": "2026-09-07",
+    "scope": "The npm package gitHead is eefd6174338cc1377f8f238b84af94f48acd6da4. No separate copyright statement was found at that revision; none is invented here."
+  },
+  {
+    "package": "css-box-shadow",
+    "version": "1.0.0-3",
+    "license": "MIT",
+    "file": "css-box-shadow-1.0.0-3.txt",
+    "source": "https://raw.githubusercontent.com/jxnblk/css-box-shadow/6fc6c3716752879fa683f7925dbc51cf2c7930ee/package.json",
+    "kind": "declaration-and-standard-text",
+    "reviewed": "2026-09-07",
+    "scope": "The npm package gitHead is 6fc6c3716752879fa683f7925dbc51cf2c7930ee. No separate copyright statement was found at that revision; the author field is preserved without inventing a copyright year."
   }
 ]

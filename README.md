@@ -97,6 +97,8 @@ Copyright 2026 **박지웅 TENXTEN**. 프로젝트 원본 코드는 [Apache-2.0]
 
 외부 구성요소는 각각의 라이선스를 따릅니다. [고지 목록](THIRD_PARTY_NOTICES.txt), [기여 안내](CONTRIBUTING.md), [보안 제보 안내](SECURITY.md)를 참고하세요. 검토한 소스를 커밋한 뒤 `npm run release:export`로 운영 자료·Git 이력·기존 사이트 ID가 제외된 소스 복사본을 만들 수 있습니다. 소스 내보내기 명령은 자동으로 원격 저장소에 업로드하지 않습니다.
 
+고지의 출처와 배포 형태별 확인 사항은 [외부 구성요소 고지 안내](docs/third-party-compliance.md), 이미지 출처는 [브랜드 자산 기록](licenses/assets.md)에서 관리합니다.
+
 ## 벤치마킹 참고
 
 라벨 발급 → 픽업 → 추적 흐름은 [DHL 출고 안내](https://www.dhl.com/us-en/home/express/help-and-support/frequently-asked-questions/getting-started.html)를 참고했습니다. JYM/택바사의 특정 시스템이나 비공개 API를 복제·연동한 제품은 아닙니다.

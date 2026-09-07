@@ -51,6 +51,7 @@ for (const [relative, info] of Object.entries(lock.packages).sort(([a], [b]) =>
     .filter(
       (file) =>
         !file.split(path.sep).includes('node_modules') &&
+        !/\.(?:[cm]?jsx?|tsx?|map)$/i.test(file) &&
         /^(licen[sc]e|notice|copying|copyright)([.-].*)?$/i.test(
           path.basename(file),
         ),
@@ -68,8 +69,10 @@ for (const [relative, info] of Object.entries(lock.packages).sort(([a], [b]) =>
     (entry) => entry.package === name && entry.version === info.version,
   );
   for (const entry of extraNotices) {
+    if (entry.license && entry.license !== info.license)
+      throw Error(`Supplement license mismatch: ${name}@${info.version}`);
     blocks.push(
-      `\n--- Upstream notice: ${entry.source} ---`,
+      `\n--- ${entry.kind === 'declaration-and-standard-text' ? 'Upstream declaration with standard license text' : 'Upstream notice'}: ${entry.source} ---`,
       await readFile(
         path.join(root, 'licenses/third-party', entry.file),
         'utf8',
@@ -85,6 +88,10 @@ for (const [relative, info] of Object.entries(lock.packages).sort(([a], [b]) =>
     );
   }
 }
+if (installedWithoutNotice.length)
+  throw Error(
+    `Missing installed-package notices; existing inventory preserved: ${installedWithoutNotice.join(', ')}`,
+  );
 await writeFile(
   path.join(root, 'THIRD_PARTY_NOTICES.txt'),
   blocks.join('\n') + '\n',
