@@ -1,0 +1,5 @@
+# Preserve upstream license/notice text verbatim, including its whitespace.
+LICENSE -whitespace
+THIRD_PARTY_NOTICES.txt -whitespace
+public/legal/*.txt -whitespace
+licenses/third-party/*.txt -whitespace

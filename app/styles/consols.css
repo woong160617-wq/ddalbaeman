@@ -1,0 +1,22 @@
+.consol-board [data-slot='tabs-content'] {
+  padding-top: 20px;
+}
+.consol-picker {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.consol-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.consol-check [data-slot='checkbox'] {
+  flex-shrink: 0;
+}
+.consol-board .billing-table td {
+  white-space: normal;
+}

@@ -1,0 +1,299 @@
+.settlement-panel {
+  border: 1px solid #dce4ed;
+  background: white;
+  border-radius: 12px;
+  padding: 22px;
+  margin: 20px 0 28px;
+}
+.settlement-panel header h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.settlement-panel header p {
+  font-size: 16px;
+  color: #65758a;
+  margin-top: 7px;
+}
+.statement-totals {
+  display: flex;
+  gap: 24px;
+  padding: 18px 0;
+  flex-wrap: wrap;
+}
+.statement-totals > div {
+  flex: 1;
+  min-width: 150px;
+}
+.statement-totals span {
+  display: block;
+  font-size: 14px;
+  color: #66788c;
+  margin-bottom: 8px;
+}
+.statement-totals strong {
+  font-size: 23px;
+  color: #203242;
+  word-break: break-word;
+}
+.settlement-panel .help-text {
+  font-size: 14px;
+  line-height: 1.7;
+}
+.settlement-panel > .button-row {
+  margin: 16px 0;
+}
+.self-issue-controls {
+  margin-top: 24px;
+  padding: 18px;
+  border-radius: 10px;
+  background: #f4f7fa;
+}
+.self-issue-controls h3 {
+  font-size: 17px;
+  margin-bottom: 16px;
+}
+.self-issue-controls p {
+  font-size: 14px;
+  margin: 10px 0;
+  line-height: 1.7;
+}
+.settlement-lines {
+  margin-top: 18px;
+}
+.settlement-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid #e8edf2;
+}
+.settlement-line > div {
+  flex: 1;
+  min-width: 0;
+}
+.settlement-line strong {
+  font-size: 14px;
+  word-break: break-all;
+}
+.settlement-line small {
+  display: block;
+  color: #66758a;
+  font-size: 14px;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.settlement-line > b {
+  font-size: 16px;
+  text-align: right;
+  max-width: 40%;
+  word-break: break-word;
+}
+.self-issue-button {
+  margin-top: 20px;
+  width: 100%;
+}
+.settlement-flight-filter {
+  min-width: 240px;
+}
+.settlement-flight-filter input {
+  margin-bottom: 7px;
+}
+.print-page {
+  max-width: 1150px;
+  margin: 30px auto;
+  padding: 0 20px 50px;
+}
+.print-controls {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.statement-document {
+  background: white;
+  border: 1px solid #dbe1e9;
+  padding: 40px;
+  color: #17293c;
+  font-size: 16px;
+}
+.statement-document header {
+  border-bottom: 3px solid #203242;
+  padding-bottom: 24px;
+}
+.statement-document header > span {
+  font-weight: 700;
+  color: #d65b31;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+.statement-document h1 {
+  font-size: 28px;
+  margin: 14px 0 10px;
+}
+.statement-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  padding: 18px 0;
+}
+.statement-caption {
+  background: #f4f6f9;
+  padding: 14px;
+  line-height: 1.7;
+  font-size: 14px;
+  margin: 10px 0 22px;
+}
+.statement-scroll {
+  overflow-x: auto;
+}
+.statement-document table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  min-width: 650px;
+}
+.statement-document th {
+  background: #edf1f5;
+  text-align: left;
+}
+.statement-document td,
+.statement-document th {
+  padding: 13px 10px;
+  border-bottom: 1px solid #dfe5ec;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.statement-document td:last-child,
+.statement-document th:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+.statement-document td small {
+  display: block;
+  margin-top: 5px;
+  color: #68768a;
+  font-size: 13px;
+}
+.statement-document tfoot th {
+  border-top: 2px solid #203242;
+}
+.statement-document footer {
+  margin-top: 28px;
+  font-size: 14px;
+  color: #718096;
+}
+.phone-app .settlement-panel {
+  padding: 16px;
+}
+.phone-app .statement-totals {
+  gap: 14px;
+}
+.phone-app .settlement-line {
+  gap: 9px;
+}
+.phone-app .settlement-panel .flight-toolbar {
+  align-items: stretch;
+}
+.phone-app .settlement-panel .flight-toolbar > * {
+  flex: 1 1 100%;
+}
+@media (max-width: 650px) {
+  .print-page {
+    padding: 0 12px;
+    margin-top: 16px;
+  }
+  .statement-document {
+    padding: 20px;
+  }
+  .statement-document h1 {
+    font-size: 23px;
+  }
+  .settlement-panel {
+    padding: 16px;
+  }
+  .settlement-panel .flight-toolbar > * {
+    flex: 1 1 100%;
+  }
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: white !important;
+  }
+  .print-page {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .print-controls {
+    display: none !important;
+  }
+  .statement-document {
+    border: 0;
+    padding: 0;
+    font-size: 10pt;
+  }
+  .statement-document h1 {
+    font-size: 20pt;
+  }
+  .statement-document table {
+    min-width: 0;
+    font-size: 9pt;
+    width: 100%;
+    table-layout: fixed;
+  }
+  .statement-document table th:first-child {
+    width: 27%;
+  }
+  .statement-document table th:last-child {
+    width: 22%;
+  }
+  .statement-document td,
+  .statement-document th {
+    padding: 8px 5px;
+  }
+  .statement-document td:last-child,
+  .statement-document th:last-child {
+    white-space: normal;
+  }
+  .statement-document td small {
+    font-size: 8pt;
+  }
+  .statement-document thead {
+    display: table-header-group;
+  }
+  .statement-document tfoot {
+    display: table-row-group;
+  }
+  .statement-document tr {
+    break-inside: avoid;
+  }
+  .statement-scroll {
+    overflow: visible;
+  }
+  .statement-caption,
+  .statement-document footer,
+  .statement-meta {
+    font-size: 9pt;
+  }
+  .statement-totals strong {
+    font-size: 15pt;
+  }
+  .statement-document header {
+    break-after: avoid;
+  }
+}
+@media print {
+  .print-page,
+  .print-page * {
+    visibility: visible !important;
+  }
+}

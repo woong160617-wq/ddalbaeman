@@ -1,0 +1,70 @@
+.parcel-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 8px;
+  max-height: 240px;
+  overflow: auto;
+  padding: 12px 0;
+}
+.billing-page fieldset {
+  border: 0;
+  padding: 12px 0;
+}
+.billing-page details {
+  margin: 16px 0;
+}
+.billing-page article img,
+.tracking-panel details img {
+  max-width: 100%;
+  height: auto;
+}
+.phone-quick-nav {
+  flex-wrap: wrap;
+}
+.phone-quick-nav button {
+  min-height: 40px;
+}
+.billing-table small {
+  display: block;
+  white-space: normal;
+}
+.locale-switch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  background: #fff;
+  box-shadow: 0 2px 12px #20324230;
+  border: 1px solid #c8d3dc;
+  border-radius: 10px;
+  z-index: 55;
+  font-size: 14px;
+  max-width: calc(100vw - 24px);
+  flex-wrap: wrap;
+}
+.locale-switch [role='alert'],
+.locale-switch output {
+  flex-basis: 100%;
+  max-width: 28rem;
+  overflow-wrap: anywhere;
+}
+.locale-switch select {
+  font: inherit;
+  padding: 6px;
+  border: 1px solid #c8d3dc;
+  border-radius: 6px;
+}
+@media (max-width: 760px) {
+  .locale-switch {
+    bottom: 82px;
+    right: 8px;
+  }
+}
+@media print {
+  .locale-switch {
+    display: none !important;
+  }
+}

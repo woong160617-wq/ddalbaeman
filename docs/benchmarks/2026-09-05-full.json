@@ -1,0 +1,284 @@
+{
+  "startedAt": "2026-09-05T09:22:27.297Z",
+  "finishedAt": "2026-09-05T09:24:32.345Z",
+  "runtime": {
+    "node": "v22.18.0",
+    "platform": "win32",
+    "cpu": "AMD Ryzen 7 5700X3D 8-Core Processor           ",
+    "logicalCpus": 16,
+    "ramGB": 32,
+    "mode": "production build in isolated Miniflare/workerd, real loopback HTTP, synthetic trusted identities",
+    "clientConnectionLimit": 128,
+    "latencyIncludesClientQueue": true
+  },
+  "fixture": {
+    "ordersPerShipper": 50,
+    "customersPerShipper": 10,
+    "finalShippers": 1000
+  },
+  "reports": [
+    {
+      "name": "100 shippers / 60 seconds / 15-second polling + 1 order each",
+      "requests": 608,
+      "seconds": 59.86,
+      "rps": 10.16,
+      "p50Ms": 10.6,
+      "p95Ms": 24.9,
+      "p99Ms": 48.1,
+      "maxMs": 79.8,
+      "errors": 0,
+      "errorRatePct": 0,
+      "meanPayloadKB": 36.4,
+      "hostCpuBusyPct": 11.6,
+      "hostUsedMemoryGB": 21.74,
+      "loadGeneratorRssMB": 111,
+      "operations": {
+        "workspace": {
+          "count": 400,
+          "errors": 0,
+          "p95Ms": 23.7
+        },
+        "admin-workspace": {
+          "count": 4,
+          "errors": 0,
+          "p95Ms": 79.8
+        },
+        "members": {
+          "count": 4,
+          "errors": 0,
+          "p95Ms": 9.2
+        },
+        "create": {
+          "count": 100,
+          "errors": 0,
+          "p95Ms": 25.5
+        },
+        "billing": {
+          "count": 100,
+          "errors": 0,
+          "p95Ms": 24.8
+        }
+      },
+      "errorSamples": []
+    },
+    {
+      "name": "100 simultaneous shipper requests / 3 burst waves",
+      "requests": 306,
+      "seconds": 2.9,
+      "rps": 105.46,
+      "p50Ms": 941.6,
+      "p95Ms": 977.1,
+      "p99Ms": 980.7,
+      "maxMs": 981.5,
+      "errors": 0,
+      "errorRatePct": 0,
+      "meanPayloadKB": 40.5,
+      "hostCpuBusyPct": 23.4,
+      "hostUsedMemoryGB": 21.85,
+      "loadGeneratorRssMB": 140,
+      "operations": {
+        "workspace": {
+          "count": 200,
+          "errors": 0,
+          "p95Ms": 978.9
+        },
+        "admin-workspace": {
+          "count": 3,
+          "errors": 0,
+          "p95Ms": 84.5
+        },
+        "members": {
+          "count": 3,
+          "errors": 0,
+          "p95Ms": 7.8
+        },
+        "detail": {
+          "count": 100,
+          "errors": 0,
+          "p95Ms": 696.5
+        }
+      },
+      "errorSamples": []
+    },
+    {
+      "name": "200 simultaneous shipper requests / 3 burst waves",
+      "requests": 606,
+      "seconds": 5.19,
+      "rps": 116.85,
+      "p50Ms": 1134.1,
+      "p95Ms": 1770.4,
+      "p99Ms": 1787,
+      "maxMs": 1789.1,
+      "errors": 0,
+      "errorRatePct": 0,
+      "meanPayloadKB": 36.4,
+      "hostCpuBusyPct": 16,
+      "hostUsedMemoryGB": 21.97,
+      "loadGeneratorRssMB": 162,
+      "operations": {
+        "workspace": {
+          "count": 400,
+          "errors": 0,
+          "p95Ms": 1773.5
+        },
+        "admin-workspace": {
+          "count": 3,
+          "errors": 0,
+          "p95Ms": 75.8
+        },
+        "members": {
+          "count": 3,
+          "errors": 0,
+          "p95Ms": 9.2
+        },
+        "detail": {
+          "count": 200,
+          "errors": 0,
+          "p95Ms": 1377
+        }
+      },
+      "errorSamples": []
+    },
+    {
+      "name": "500 simultaneous shipper requests / 3 burst waves",
+      "requests": 1506,
+      "seconds": 12.93,
+      "rps": 116.46,
+      "p50Ms": 2579.8,
+      "p95Ms": 4461.1,
+      "p99Ms": 4478.4,
+      "maxMs": 4482.7,
+      "errors": 56,
+      "errorRatePct": 3.72,
+      "meanPayloadKB": 32.2,
+      "hostCpuBusyPct": 22.2,
+      "hostUsedMemoryGB": 22.19,
+      "loadGeneratorRssMB": 198,
+      "operations": {
+        "workspace": {
+          "count": 1000,
+          "errors": 56,
+          "p95Ms": 4468
+        },
+        "admin-workspace": {
+          "count": 3,
+          "errors": 0,
+          "p95Ms": 166.3
+        },
+        "members": {
+          "count": 3,
+          "errors": 0,
+          "p95Ms": 14.7
+        },
+        "detail": {
+          "count": 500,
+          "errors": 0,
+          "p95Ms": 3822.8
+        }
+      },
+      "errorSamples": [
+        {
+          "operation": "workspace",
+          "status": 0,
+          "error": "Error: socket hang up ECONNRESET"
+        },
+        {
+          "operation": "workspace",
+          "status": 0,
+          "error": "Error: socket hang up ECONNRESET"
+        },
+        {
+          "operation": "workspace",
+          "status": 0,
+          "error": "Error: socket hang up ECONNRESET"
+        },
+        {
+          "operation": "workspace",
+          "status": 0,
+          "error": "Error: socket hang up ECONNRESET"
+        },
+        {
+          "operation": "workspace",
+          "status": 0,
+          "error": "Error: socket hang up ECONNRESET"
+        }
+      ]
+    },
+    {
+      "name": "1000 simultaneous shipper requests / 3 burst waves",
+      "requests": 3006,
+      "seconds": 26.85,
+      "rps": 111.95,
+      "p50Ms": 4804.4,
+      "p95Ms": 9251.6,
+      "p99Ms": 9331.1,
+      "maxMs": 9340.5,
+      "errors": 0,
+      "errorRatePct": 0,
+      "meanPayloadKB": 33,
+      "hostCpuBusyPct": 12.5,
+      "hostUsedMemoryGB": 22.17,
+      "loadGeneratorRssMB": 201,
+      "operations": {
+        "workspace": {
+          "count": 2000,
+          "errors": 0,
+          "p95Ms": 9311.4
+        },
+        "admin-workspace": {
+          "count": 3,
+          "errors": 0,
+          "p95Ms": 210.6
+        },
+        "members": {
+          "count": 3,
+          "errors": 0,
+          "p95Ms": 11.6
+        },
+        "detail": {
+          "count": 1000,
+          "errors": 0,
+          "p95Ms": 7544.9
+        }
+      },
+      "errorSamples": []
+    },
+    {
+      "name": "100 simultaneous order creations",
+      "requests": 100,
+      "seconds": 0.98,
+      "rps": 101.78,
+      "p50Ms": 976.5,
+      "p95Ms": 979,
+      "p99Ms": 979.1,
+      "maxMs": 979.2,
+      "errors": 0,
+      "errorRatePct": 0,
+      "meanPayloadKB": 0,
+      "hostCpuBusyPct": 21.2,
+      "hostUsedMemoryGB": 22.17,
+      "loadGeneratorRssMB": 200,
+      "operations": {
+        "create": {
+          "count": 100,
+          "errors": 0,
+          "p95Ms": 979
+        }
+      },
+      "errorSamples": []
+    }
+  ],
+  "integrity": {
+    "orders": 50200,
+    "members": 1000,
+    "duplicateOrderIds": 0,
+    "unownedOrders": 0
+  },
+  "limitations": [
+    "Not a hosted capacity guarantee or maximum member count.",
+    "No WAN latency, real sign-in provider, browser rendering, R2 uploads or phone-camera workload.",
+    "Local load generator and server share this PC; host CPU/memory include other applications.",
+    "Cloudflare production CPU/memory/D1 quotas and geographic placement differ.",
+    "Brief burst waves establish tested behavior, not endurance capacity."
+  ]
+}

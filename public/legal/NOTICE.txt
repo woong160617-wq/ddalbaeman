@@ -1,0 +1,10 @@
+Ddalbaeman (딸배맨)
+Copyright 2026 박지웅 TENXTEN
+
+Created by 박지웅 TENXTEN.
+This project's original code is licensed under the Apache License, Version 2.0.
+See LICENSE for the full terms.
+
+Third-party components retain their respective copyrights and licenses.
+See THIRD_PARTY_NOTICES.txt for the dependency inventory and bundled notices.
+

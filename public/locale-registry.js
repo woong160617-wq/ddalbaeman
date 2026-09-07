@@ -1,0 +1,2 @@
+// Generated from domain/i18n/locales.json.
+export const locales = {"ko":{"name":"한국어","tag":"ko","label":"언어"},"en":{"name":"English","tag":"en","label":"Language"},"zh":{"name":"简体中文","tag":"zh-CN","label":"语言"},"vi":{"name":"Tiếng Việt","tag":"vi","label":"Ngôn ngữ"},"ja":{"name":"日本語","tag":"ja","label":"言語"},"ru":{"name":"Русский","tag":"ru","label":"Язык"},"es":{"name":"Español","tag":"es","label":"Idioma"}};

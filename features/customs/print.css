@@ -1,0 +1,74 @@
+.customs-print .customs-parties {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 20px 0;
+}
+.customs-print p,
+.customs-print td {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.customs-print table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.customs-print th,
+.customs-print td {
+  padding: 8px 5px;
+  border: 1px solid #d5dce5;
+  font-size: 11px;
+  vertical-align: top;
+  text-align: left;
+}
+.customs-print th:nth-child(2) {
+  width: 30%;
+}
+.customs-print dl {
+  margin: 20px 0 20px auto;
+  max-width: 340px;
+}
+.customs-print dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px;
+  border-bottom: 1px solid #ddd;
+}
+.customs-print dd {
+  margin: 0;
+}
+.customs-print footer {
+  font-size: 10px;
+}
+.customs-print thead {
+  display: table-header-group;
+}
+@media (max-width: 700px) {
+  .customs-print .customs-parties {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  .customs-print .customs-parties {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .customs-print tr,
+  .customs-print .customs-parties > section {
+    break-inside: avoid;
+  }
+  .customs-print th,
+  .customs-print td {
+    font-size: 9px;
+  }
+  .customs-print article {
+    padding: 0;
+  }
+  .customs-print p {
+    margin: 6px 0;
+  }
+  .customs-print a {
+    display: none;
+  }
+}

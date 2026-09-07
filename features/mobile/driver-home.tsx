@@ -1,0 +1,173 @@
+'use client';
+import { useAppLocale } from '@/features/i18n/provider';
+import { useState, useEffect } from 'react';
+import { MapPin, Phone, ScanLine, ArrowRight } from 'lucide-react';
+import type { Order, Hub, Partner } from '@/domain/types';
+import { deadlineLabel, formatTime } from '@/domain/orders';
+import { formatMoney } from '@/domain/money';
+import { mapLink } from '@/domain/maps';
+import { Empty } from '@/components/shared/controls';
+import { StatusBadge } from '@/features/orders/status-badge';
+export function DriverHome({
+  orders,
+  hubs,
+  partner,
+  onOpen,
+  onClaim,
+  onNavigate,
+}: {
+  orders: Order[];
+  hubs: Hub[];
+  partner?: Partner;
+  onOpen: (id: string) => void;
+  onClaim: (o: Order) => void;
+  onNavigate: (v: string) => void;
+}) {
+  const { t: tr, locale } = useAppLocale();
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setClock(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+  const active = orders
+    .filter(
+      (o) =>
+        o.driverId === partner?.id &&
+        !['received', 'cancelled'].includes(o.status),
+    )
+    .sort((a, b) => a.deadline.localeCompare(b.deadline));
+  const offers = orders
+    .filter(
+      (o) =>
+        o.status === 'pending' &&
+        Date.parse(o.deadline) > clock &&
+        !['cancelled', 'departed'].includes(o.flight?.status || ''),
+    )
+    .sort((a, b) => a.deadline.localeCompare(b.deadline));
+  const hub = hubs.find((h) => h.id === partner?.hubId);
+  return (
+    <section className="driver-home">
+      <div className="phone-page-heading">
+        <p>{tr('입고 마감 순서로 확인하세요')}</p>
+        <h1>{tr('오늘의 운송')}</h1>
+      </div>
+      <div className="driver-quick-stats">
+        <button onClick={() => onNavigate('orders')}>
+          <strong>{active.length}</strong>
+          {tr('진행 중')}
+        </button>
+        <button onClick={() => onNavigate('orders')}>
+          <strong>{offers.length}</strong>
+          {tr('배차 가능')}
+        </button>
+        <button onClick={() => onNavigate('billing')}>
+          <strong>
+            <ArrowRight size={24} />
+          </strong>
+          {tr('내 정산서')}
+        </button>
+      </div>
+      <button
+        className="btn primary phone-scan-button"
+        onClick={() => onNavigate('scan')}
+      >
+        <ScanLine size={25} />
+        {tr('QR 스캔으로 박스 인수')}
+      </button>
+      {hub && (
+        <div className="phone-hub">
+          <strong>
+            <MapPin size={18} />
+            {hub.name}
+          </strong>
+          <p>{hub.address}</p>
+          <div>
+            <a
+              href={mapLink(hub.address, hub.timezone)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {tr('입고지 길찾기')}
+            </a>
+            <a href={`tel:${hub.phone}`}>
+              <Phone size={15} />
+              {tr('창고 전화')}
+            </a>
+          </div>
+        </div>
+      )}
+      <h2>{active.length ? tr('진행 중인 운송') : tr('배차 가능한 오더')}</h2>
+      {(active.length ? active : offers).slice(0, 8).map((o) => (
+        <article className="driver-task-card" key={o.id}>
+          <header>
+            <strong>{o.merchantName}</strong>
+            <StatusBadge status={o.status} />
+          </header>
+          <p>
+            {o.items} · {o.boxes}
+            {tr('박스 ·')}
+            {o.weight}kg
+          </p>
+          {o.flight && (
+            <p className="accent-text">
+              {o.flight.code} · {o.flight.origin} → {o.flight.destination}
+            </p>
+          )}
+          <div className="driver-deadline">
+            <b>{tr(deadlineLabel(o.deadline))}</b>
+            <span>
+              {formatTime(
+                o.deadline,
+                hubs.find((h) => h.id === o.hubId)?.timezone,
+                locale,
+              )}
+              {tr('까지 입고')}
+            </span>
+          </div>
+          {o.flight?.driver && (
+            <p>
+              {tr('예상 지급')}{' '}
+              <strong>
+                {formatMoney(o.flight.driver.amount, o.currency, locale)}
+              </strong>
+            </p>
+          )}
+          <button
+            className="btn primary"
+            onClick={() => (o.status === 'pending' ? onClaim(o) : onOpen(o.id))}
+          >
+            {o.status === 'pending' ? tr('배차받기') : tr('운송 계속하기')}
+            <ArrowRight size={17} />
+          </button>
+          {o.driverId === partner?.id && (
+            <a className="btn" href={`/labels/${o.id}`}>
+              {tr('스티커 B/L 작성 · 출력')}
+            </a>
+          )}
+          {o.driverId === partner?.id && (
+            <div className="driver-contact">
+              <a href={`tel:${o.pickupPhone}`}>
+                <Phone size={17} />
+                {tr('픽업 전화')}
+              </a>
+              <a
+                target="_blank"
+                rel="noreferrer"
+                href={mapLink(o.pickupAddress, hub?.timezone)}
+              >
+                <MapPin size={17} />
+                {tr('픽업 길찾기')}
+              </a>
+            </div>
+          )}
+        </article>
+      ))}
+      {!active.length && !offers.length && (
+        <Empty
+          title={tr('현재 처리할 오더가 없습니다')}
+          description={tr('운행 상태와 지정 입고지를 확인하세요.')}
+        />
+      )}
+    </section>
+  );
+}

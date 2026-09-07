@@ -1,0 +1,260 @@
+.waybill-page,
+.sticker-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px 18px 70px;
+}
+.waybill-page {
+  max-width: 700px;
+}
+.waybill-panel h2,
+.sticker-controls h1 {
+  font-size: 24px;
+  font-weight: 750;
+  margin: 18px 0 8px;
+}
+.waybill-panel > p,
+.sticker-controls > p {
+  color: #52616f;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.waybill-summary {
+  padding: 20px;
+  background: #edf4f8;
+  border: 1px solid #d1e0e9;
+  border-radius: 12px;
+  margin: 20px 0;
+}
+.waybill-summary p {
+  margin-top: 7px;
+  font-size: 14px;
+}
+.waybill-form {
+  display: grid;
+  gap: 16px;
+  margin: 20px 0;
+}
+.waybill-form fieldset {
+  border: 1px solid #cbd7df;
+  border-radius: 12px;
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+}
+.waybill-form legend {
+  font-size: 16px;
+  font-weight: 700;
+  padding: 0 7px;
+}
+.waybill-form input {
+  font-size: 16px;
+  min-height: 46px;
+}
+.waybill-quantity {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.waybill-panel details {
+  margin-top: 22px;
+  border-top: 1px solid #d3dce4;
+  padding-top: 18px;
+  font-size: 13px;
+}
+.waybill-panel details p {
+  padding: 10px 0;
+}
+.sticker-controls {
+  max-width: 650px;
+  margin: auto;
+  display: grid;
+  gap: 16px;
+}
+.sticker-file {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sticker-file span {
+  font-weight: 650;
+}
+.sticker-preview {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 28px;
+}
+.sticker-preview img {
+  background: white;
+  box-shadow: 0 3px 16px #22334426;
+  max-width: 100%;
+  object-fit: contain;
+  height: auto !important;
+  display: block;
+}
+.guest-tracking {
+  max-width: 560px;
+  padding: 30px 18px;
+  margin: auto;
+}
+.guest-tracking header {
+  margin-bottom: 26px;
+}
+.guest-tracking header a {
+  font-size: 14px;
+  font-weight: 750;
+  color: #315674;
+}
+.guest-tracking h1 {
+  font-size: 30px;
+  font-weight: 750;
+  margin: 12px 0 5px;
+}
+.guest-tracking header p {
+  font-size: 13px;
+  color: #647788;
+}
+.guest-tracking form,
+.guest-result {
+  background: white;
+  border: 1px solid #d2dde5;
+  border-radius: 16px;
+  padding: 24px;
+}
+.guest-tracking form {
+  display: grid;
+  gap: 18px;
+}
+.guest-tracking h2 {
+  font-size: 21px;
+  font-weight: 750;
+}
+.guest-tracking form p {
+  font-size: 14px;
+  color: #536578;
+  line-height: 1.7;
+}
+.guest-tracking input {
+  font-size: 28px;
+  letter-spacing: 12px;
+  min-height: 56px;
+}
+.guest-status {
+  padding-bottom: 18px;
+  border-bottom: 1px solid #dce5eb;
+}
+.guest-status h2 {
+  margin: 10px 0;
+  color: #165c82;
+}
+.guest-status p {
+  font-size: 14px;
+}
+.guest-counts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 20px 0;
+  gap: 8px;
+}
+.guest-counts span {
+  font-size: 13px;
+  background: #eef5f9;
+  border-radius: 8px;
+  padding: 12px 8px;
+}
+.guest-counts b {
+  display: block;
+  font-size: 21px;
+  margin-top: 8px;
+}
+.guest-result > p {
+  font-size: 14px;
+  margin: 10px 0;
+}
+.guest-signed {
+  color: #167052;
+  font-weight: 700;
+}
+.guest-timeline {
+  border-left: 2px solid #c5d8e5;
+  margin: 24px 0 24px 7px;
+  padding-left: 20px;
+  list-style: none;
+}
+.guest-timeline li {
+  padding: 0 0 24px;
+}
+.guest-timeline strong {
+  font-size: 15px;
+}
+.guest-timeline time {
+  display: block;
+  font-size: 12px;
+  color: #687d8e;
+  margin-top: 8px;
+}
+.guest-tracking footer {
+  margin: 25px 0;
+  color: #697c8d;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.guest-tracking footer a {
+  color: #246287;
+  font-size: 14px;
+  display: inline-block;
+  padding: 12px 0;
+}
+.guest-tracking .btn {
+  min-height: 46px;
+}
+@media print {
+  @page stickerCompact {
+    size: 80mm 130mm;
+    margin: 0;
+  }
+  @page stickerStandard {
+    size: 100mm 150mm;
+    margin: 0;
+  }
+  .sticker-page,
+  .sticker-preview,
+  .sticker-print-image {
+    visibility: visible !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    background: white !important;
+  }
+  .sticker-page {
+    width: auto !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+  .sticker-controls {
+    display: none !important;
+  }
+  .sticker-compact .sticker-print-image {
+    page: stickerCompact;
+    width: 80mm !important;
+    height: 130mm !important;
+  }
+  .sticker-standard .sticker-print-image {
+    page: stickerStandard;
+    width: 100mm !important;
+    height: 150mm !important;
+  }
+  .sticker-print-image {
+    box-shadow: none !important;
+    break-after: page;
+    break-inside: avoid;
+  }
+  .sticker-print-image:last-child {
+    break-after: auto;
+  }
+}

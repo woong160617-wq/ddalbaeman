@@ -1,0 +1,393 @@
+.phone-app {
+  max-width: 560px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  background: #f5f7f9;
+  box-shadow:
+    0 0 0 1px #dde3eb,
+    0 16px 60px #20324212;
+  padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  font-size: 16px;
+}
+.phone-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: calc(14px + env(safe-area-inset-top)) 18px 14px;
+  background: #203242;
+  color: white;
+  min-height: 70px;
+}
+.phone-header strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 21px;
+}
+.phone-header strong span {
+  font-size: 14px;
+  font-weight: 500;
+  color: #ffb89e;
+}
+.phone-header > div {
+  display: flex;
+  gap: 4px;
+}
+.phone-header button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.phone-header button.active {
+  background: #ee633a;
+}
+.phone-main {
+  padding: 16px;
+}
+.phone-tabs {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 560px);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 9px 5px calc(9px + env(safe-area-inset-bottom));
+  background: white;
+  border-top: 1px solid #dbe2e9;
+  z-index: 30;
+}
+.phone-tabs button {
+  min-width: 0;
+  min-height: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #677589;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.phone-tabs button.active {
+  background: #fff0e9;
+  color: #c94d27;
+  font-weight: 700;
+}
+.phone-tabs button span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.phone-preview-roles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #e9eef3;
+  padding: 9px 16px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.phone-preview-roles button {
+  padding: 7px 12px;
+  min-height: 40px;
+  background: white;
+  border-radius: 6px;
+}
+.phone-preview-roles .active {
+  color: #c9512e;
+}
+.phone-app .workspace-bottom {
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.phone-app .workspace-bottom > span {
+  width: 100%;
+}
+.phone-app .role-context {
+  flex-wrap: wrap;
+}
+.phone-app .driver-availability {
+  padding: 12px;
+  align-items: flex-start;
+  gap: 10px;
+}
+.phone-app .driver-availability > div {
+  flex-wrap: wrap;
+}
+.phone-app .btn {
+  min-height: 48px;
+  white-space: normal;
+  font-size: 16px;
+}
+.phone-app .btn.small {
+  min-height: 44px;
+  font-size: 14px;
+}
+.phone-app input,
+.phone-app textarea,
+.phone-app .choice {
+  font-size: 16px !important;
+  min-height: 46px;
+}
+.phone-app .form-grid,
+.phone-app .form-grid.three {
+  grid-template-columns: 1fr;
+}
+.phone-app .page-heading {
+  flex-direction: column;
+  align-items: stretch;
+}
+.phone-app .page-heading h1 {
+  font-size: 26px;
+}
+.phone-app .desktop-table {
+  display: none !important;
+}
+.phone-app .mobile-orders {
+  display: grid !important;
+}
+.phone-app .list-toolbar {
+  flex-direction: column;
+  align-items: stretch;
+}
+.phone-app .status-tabs {
+  max-width: 100%;
+  overflow-x: auto;
+  justify-content: flex-start;
+}
+.phone-app .table-foot {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.phone-app .dashboard-grid {
+  grid-template-columns: 1fr;
+}
+.phone-app .stats-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.phone-app .flight-grid {
+  grid-template-columns: 1fr;
+}
+.phone-app .flight-toolbar > *,
+.phone-app .settlement-flight-filter {
+  max-width: 100%;
+  min-width: 0;
+}
+.phone-app .billing-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.phone-app .billing-toolbar {
+  flex-wrap: wrap;
+}
+.phone-app .billing-toolbar input {
+  max-width: 100%;
+}
+.phone-app .registration-account {
+  padding: 18px;
+}
+.phone-page-heading {
+  margin: 18px 0;
+}
+.phone-page-heading p {
+  font-size: 14px;
+  color: #69788a;
+}
+.phone-page-heading h1 {
+  font-size: 28px;
+  margin-top: 4px;
+}
+.driver-quick-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.driver-quick-stats button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 94px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 14px;
+}
+.driver-quick-stats strong {
+  font-size: 29px;
+  color: #203242;
+}
+.phone-scan-button {
+  width: 100%;
+  min-height: 62px !important;
+  font-size: 18px !important;
+  box-shadow: 0 5px 16px #ee633a22;
+}
+.phone-hub {
+  margin: 18px 0 24px;
+  padding: 18px;
+  background: #203242;
+  color: white;
+  border-radius: 13px;
+}
+.phone-hub strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 18px;
+}
+.phone-hub p {
+  font-size: 16px;
+  line-height: 1.5;
+  color: #c7d5e1;
+  margin: 10px 0;
+}
+.phone-hub > div {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.phone-hub a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffb69a;
+  font-size: 16px;
+}
+.driver-home > h2 {
+  margin: 22px 0 14px;
+}
+.driver-task-card {
+  padding: 18px;
+  border: 1px solid #dce3eb;
+  background: white;
+  border-radius: 13px;
+  margin: 14px 0;
+}
+.driver-task-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.driver-task-card header strong {
+  font-size: 18px;
+}
+.driver-task-card p {
+  margin: 10px 0;
+  line-height: 1.5;
+}
+.driver-deadline {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  background: #fff1ea;
+  border-radius: 9px;
+  margin: 12px 0;
+}
+.driver-deadline b {
+  color: #c14c28;
+  font-size: 20px;
+}
+.driver-deadline span {
+  font-size: 14px;
+}
+.driver-task-card > .btn {
+  width: 100%;
+  margin-top: 10px;
+}
+.driver-contact {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+.driver-contact a {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 48px;
+  font-size: 16px;
+}
+.install-app {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border: 1px solid #dbe2ea;
+  border-radius: 9px;
+  background: white;
+  font-size: 14px;
+}
+.install-app > span {
+  flex: 1;
+}
+.install-app button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  color: #c74d28;
+  font-weight: 600;
+}
+.install-help {
+  font-size: 14px;
+  line-height: 1.8;
+  padding: 12px;
+  background: #eef2f7;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+.mobile-offline {
+  position: sticky;
+  top: 76px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px;
+  background: #fff0d9;
+  color: #8c5117;
+  border-radius: 8px;
+  margin: 8px 0;
+  font-size: 16px;
+}
+.merchant-app-entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.merchant-app-entry .install-app {
+  min-width: 280px;
+}
+.phone-app .button-row {
+  flex-wrap: wrap;
+}
+@media (max-width: 650px) {
+  [data-slot='dialog-content'] input,
+  [data-slot='dialog-content'] textarea {
+    font-size: 16px !important;
+  }
+  [data-slot='dialog-content'] .btn {
+    min-height: 46px;
+  }
+  .phone-app {
+    box-shadow: none;
+  }
+  .phone-app .topbar {
+    display: none;
+  }
+}

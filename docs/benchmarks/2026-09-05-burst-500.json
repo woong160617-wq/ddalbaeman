@@ -1,0 +1,98 @@
+{
+  "startedAt": "2026-09-05T09:26:43.846Z",
+  "finishedAt": "2026-09-05T09:27:05.230Z",
+  "runtime": {
+    "node": "v22.18.0",
+    "platform": "win32",
+    "cpu": "AMD Ryzen 7 5700X3D 8-Core Processor           ",
+    "logicalCpus": 16,
+    "ramGB": 32,
+    "mode": "production build in isolated Miniflare/workerd, real loopback HTTP, synthetic trusted identities",
+    "profile": "targeted-burst-500",
+    "clientConnectionLimit": 128,
+    "latencyIncludesClientQueue": true
+  },
+  "fixture": {
+    "ordersPerShipper": 50,
+    "customersPerShipper": 10,
+    "finalShippers": 500
+  },
+  "reports": [
+    {
+      "name": "500 simultaneous shipper requests / 3 burst waves",
+      "requests": 1506,
+      "seconds": 13.77,
+      "rps": 109.34,
+      "p50Ms": 2546.9,
+      "p95Ms": 4878,
+      "p99Ms": 4901.5,
+      "maxMs": 4908.4,
+      "errors": 0,
+      "errorRatePct": 0,
+      "meanPayloadKB": 33.7,
+      "hostCpuBusyPct": 15,
+      "hostUsedMemoryGB": 20.5,
+      "loadGeneratorRssMB": 174,
+      "operations": {
+        "workspace": {
+          "count": 1000,
+          "errors": 0,
+          "p95Ms": 4886.9
+        },
+        "admin-workspace": {
+          "count": 3,
+          "errors": 0,
+          "p95Ms": 155.2
+        },
+        "members": {
+          "count": 3,
+          "errors": 0,
+          "p95Ms": 13.9
+        },
+        "detail": {
+          "count": 500,
+          "errors": 0,
+          "p95Ms": 3550.9
+        }
+      },
+      "errorSamples": []
+    },
+    {
+      "name": "100 simultaneous order creations",
+      "requests": 100,
+      "seconds": 0.93,
+      "rps": 107.78,
+      "p50Ms": 917.3,
+      "p95Ms": 920.5,
+      "p99Ms": 920.8,
+      "maxMs": 920.9,
+      "errors": 0,
+      "errorRatePct": 0,
+      "meanPayloadKB": 0,
+      "hostCpuBusyPct": 6.6,
+      "hostUsedMemoryGB": 20.51,
+      "loadGeneratorRssMB": 174,
+      "operations": {
+        "create": {
+          "count": 100,
+          "errors": 0,
+          "p95Ms": 920.5
+        }
+      },
+      "errorSamples": []
+    }
+  ],
+  "integrity": {
+    "orders": 25100,
+    "members": 500,
+    "duplicateOrderIds": 0,
+    "unownedOrders": 0
+  },
+  "limitations": [
+    "Not a hosted capacity guarantee or maximum member count.",
+    "No WAN latency, real sign-in provider, browser rendering, R2 uploads or phone-camera workload.",
+    "Local load generator and server share this PC; host CPU/memory include other applications.",
+    "Cloudflare production CPU/memory/D1 quotas and geographic placement differ.",
+    "Brief burst waves establish tested behavior, not endurance capacity."
+  ]
+}

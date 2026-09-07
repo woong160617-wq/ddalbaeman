@@ -1,0 +1,24 @@
+{
+  "domain/project.ts": {
+    "Ddalbaeman · 딸배맨": "The official bilingual product name is preserved in attribution."
+  },
+  "domain/integrations/types.ts": {
+    "이벤트 ID / Event ID": "Fixed workbook import column contract.",
+    "연결 종류 / order or master": "Fixed workbook import column contract.",
+    "운송장·마스터 / Reference": "Fixed workbook import column contract.",
+    "운송사 코드 / Status code": "Fixed workbook import column contract.",
+    "발생시간 ISO / Occurred at": "Fixed workbook import column contract.",
+    "위치 / Location": "Fixed workbook import column contract.",
+    "안내 / Note": "Fixed workbook import column contract."
+  },
+  "server/services/integrations/files.ts": {
+    "이벤트": "Workbook sheet name read by the existing importer.",
+    "작성 안내 / Guide": "Instructions embedded in the fixed bilingual workbook template.",
+    "최대 100행 / 最多100行": "Instructions embedded in the fixed bilingual workbook template.",
+    "이벤트 ID는 운송사별 고유 식별값 / 每个供应商事件 ID 必须唯一": "Instructions embedded in the fixed bilingual workbook template.",
+    "연결 종류: order=개별 운송장, master=마스터 / 关联类型 order 或 master": "Instructions embedded in the fixed bilingual workbook template.",
+    "발생시간: 2026-09-06T08:00:00+08:00 (텍스트 / 文本)": "Instructions embedded in the fixed bilingual workbook template.",
+    "상태 코드는 저장한 운송사 코드표에 맞추세요. / 状态代码须与供应商配置一致。": "Instructions embedded in the fixed bilingual workbook template.",
+    "전화번호·비밀번호·API 키를 입력하지 마세요. / 请勿填写电话号码、密码或 API 密钥。": "Instructions embedded in the fixed bilingual workbook template."
+  }
+}

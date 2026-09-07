@@ -1,0 +1,252 @@
+[
+  {
+    "package": "@cloudflare/kv-asset-handler",
+    "version": "0.5.0",
+    "file": "_cloudflare_kv-asset-handler-0.5.0.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workers-sdk/%40cloudflare%2Fkv-asset-handler%400.5.0/LICENSE-MIT"
+  },
+  {
+    "package": "@cloudflare/unenv-preset",
+    "version": "2.16.1",
+    "license": "MIT OR Apache-2.0",
+    "file": "_cloudflare_unenv-preset-2.16.1.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workers-sdk/%40cloudflare%2Funenv-preset%402.16.1/LICENSE-APACHE"
+  },
+  {
+    "package": "@cloudflare/vite-plugin",
+    "version": "1.37.1",
+    "license": "MIT",
+    "file": "_cloudflare_vite-plugin-1.37.1.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workers-sdk/%40cloudflare%2Fvite-plugin%401.37.1/LICENSE-MIT"
+  },
+  {
+    "package": "@cloudflare/vite-plugin",
+    "version": "1.54.4",
+    "file": "_cloudflare_vite-plugin-1.54.4.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workers-sdk/%40cloudflare%2Fvite-plugin%401.54.4/LICENSE-MIT",
+    "license": "MIT"
+  },
+  {
+    "package": "@cloudflare/workerd-windows-64",
+    "version": "1.20260515.1",
+    "license": "Apache-2.0",
+    "file": "_cloudflare_workerd-windows-64-1.20260515.1.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workerd/e8c16f4875b5228047f081beadbfe5d7aadb5b5d/LICENSE"
+  },
+  {
+    "package": "@cloudflare/workerd-windows-64",
+    "version": "1.20260903.1",
+    "license": "Apache-2.0",
+    "file": "_cloudflare_workerd-windows-64-1.20260903.1.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workerd/b73ce3ae105c35bafaaad864095079524573a465/LICENSE"
+  },
+  {
+    "package": "@cloudflare/workers-types",
+    "version": "4.20260515.1",
+    "license": "MIT OR Apache-2.0",
+    "file": "_cloudflare_workers-types-4.20260515.1.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workerd/e8c16f4875b5228047f081beadbfe5d7aadb5b5d/LICENSE"
+  },
+  {
+    "package": "@cloudflare/workers-types",
+    "version": "5.20260903.1",
+    "license": "MIT OR Apache-2.0",
+    "file": "_cloudflare_workers-types-5.20260903.1.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workerd/b73ce3ae105c35bafaaad864095079524573a465/LICENSE"
+  },
+  {
+    "package": "@drizzle-team/brocli",
+    "version": "0.10.2",
+    "license": "Apache-2.0",
+    "file": "_drizzle-team_brocli-0.10.2.txt",
+    "source": "https://raw.githubusercontent.com/drizzle-team/brocli/main/LICENSE",
+    "scope": "Current upstream notice, retrieved 2026-09-07; installed package license metadata must match."
+  },
+  {
+    "package": "@esbuild/win32-x64",
+    "version": "0.18.20",
+    "license": "MIT",
+    "file": "_esbuild_win32-x64-0.18.20.txt",
+    "source": "https://raw.githubusercontent.com/evanw/esbuild/22f0818cf81024b63752d815c51fe737612b43ec/LICENSE.md"
+  },
+  {
+    "package": "@esbuild/win32-x64",
+    "version": "0.25.12",
+    "license": "MIT",
+    "file": "_esbuild_win32-x64-0.25.12.txt",
+    "source": "https://raw.githubusercontent.com/evanw/esbuild/208f539945b145e7c9d6d844290f81c3fe5af320/LICENSE.md"
+  },
+  {
+    "package": "@esbuild/win32-x64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "file": "_esbuild_win32-x64-0.27.3.txt",
+    "source": "https://raw.githubusercontent.com/evanw/esbuild/9129e00e6c36a3e374820cb5e3fc2cd319c8ab85/LICENSE.md"
+  },
+  {
+    "package": "@esbuild/win32-x64",
+    "version": "0.28.1",
+    "license": "MIT",
+    "file": "_esbuild_win32-x64-0.28.1.txt",
+    "source": "https://raw.githubusercontent.com/evanw/esbuild/bb9db84c02433fbe37b3509f53f9f3e3cc48725e/LICENSE.md"
+  },
+  {
+    "package": "@esbuild/win32-x64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "file": "_esbuild_win32-x64-0.28.2.txt",
+    "source": "https://raw.githubusercontent.com/evanw/esbuild/609683d892977362a0f99026cb74b96263d728a9/LICENSE.md"
+  },
+  {
+    "package": "@napi-rs/wasm-runtime",
+    "version": "1.2.3",
+    "license": "MIT",
+    "file": "_napi-rs_wasm-runtime-1.2.3.txt",
+    "source": "https://raw.githubusercontent.com/napi-rs/napi-rs/70c149321ca4e361f6726349cf9b2258467fb24f/LICENSE"
+  },
+  {
+    "package": "@oxfmt/binding-win32-x64-msvc",
+    "version": "0.61.0",
+    "license": "MIT",
+    "file": "_oxfmt_binding-win32-x64-msvc-0.61.0.txt",
+    "source": "https://raw.githubusercontent.com/oxc-project/oxc/65fe65d8429e1d1bdf86c517ff08bd119ee87660/LICENSE"
+  },
+  {
+    "package": "@oxlint/binding-win32-x64-msvc",
+    "version": "1.76.0",
+    "license": "MIT",
+    "file": "_oxlint_binding-win32-x64-msvc-1.76.0.txt",
+    "source": "https://raw.githubusercontent.com/oxc-project/oxc/65fe65d8429e1d1bdf86c517ff08bd119ee87660/LICENSE"
+  },
+  {
+    "package": "@resvg/resvg-wasm",
+    "version": "2.4.0",
+    "license": "MPL-2.0",
+    "file": "_resvg_resvg-wasm-2.4.0.txt",
+    "source": "https://raw.githubusercontent.com/yisibl/resvg-js/30ac8d830d44802df7e967569c92edabbbcec017/LICENSE"
+  },
+  {
+    "package": "@rolldown/binding-win32-x64-msvc",
+    "version": "1.0.1",
+    "license": "MIT",
+    "file": "_rolldown_binding-win32-x64-msvc-1.0.1.txt",
+    "source": "https://raw.githubusercontent.com/rolldown/rolldown/27779450b5986931e7c798184ec3aa82e60e7090/LICENSE"
+  },
+  {
+    "package": "@rolldown/binding-win32-x64-msvc",
+    "version": "1.2.7",
+    "file": "_rolldown_binding-win32-x64-msvc-1.2.7.txt",
+    "source": "https://raw.githubusercontent.com/rolldown/rolldown/v1.2.7/LICENSE"
+  },
+  {
+    "package": "@vitejs/plugin-rsc",
+    "version": "0.5.26",
+    "license": "MIT",
+    "file": "_vitejs_plugin-rsc-0.5.26.txt",
+    "source": "https://raw.githubusercontent.com/vitejs/vite-plugin-react/65d378fc4d9bd8d383dc7598817261b3bdcb0861/LICENSE"
+  },
+  {
+    "package": "drizzle-kit",
+    "version": "0.31.10",
+    "license": "MIT",
+    "file": "drizzle-kit-0.31.10.txt",
+    "source": "https://raw.githubusercontent.com/drizzle-team/drizzle-orm/drizzle-kit@0.31.10/LICENSE"
+  },
+  {
+    "package": "drizzle-orm",
+    "version": "0.45.2",
+    "license": "Apache-2.0",
+    "file": "drizzle-orm-0.45.2.txt",
+    "source": "https://raw.githubusercontent.com/drizzle-team/drizzle-orm/0.45.2/LICENSE"
+  },
+  {
+    "package": "embla-carousel",
+    "version": "8.5.2",
+    "license": "MIT",
+    "file": "embla-carousel-8.5.2.txt",
+    "source": "https://raw.githubusercontent.com/davidjerleke/embla-carousel/5ee3c4ed0251dc685198d0ac21dc3e754b865476/LICENSE"
+  },
+  {
+    "package": "embla-carousel-react",
+    "version": "8.5.2",
+    "license": "MIT",
+    "file": "embla-carousel-react-8.5.2.txt",
+    "source": "https://raw.githubusercontent.com/davidjerleke/embla-carousel/5ee3c4ed0251dc685198d0ac21dc3e754b865476/LICENSE"
+  },
+  {
+    "package": "embla-carousel-reactive-utils",
+    "version": "8.5.2",
+    "license": "MIT",
+    "file": "embla-carousel-reactive-utils-8.5.2.txt",
+    "source": "https://raw.githubusercontent.com/davidjerleke/embla-carousel/5ee3c4ed0251dc685198d0ac21dc3e754b865476/LICENSE"
+  },
+  {
+    "package": "input-otp",
+    "version": "1.4.2",
+    "license": "MIT",
+    "file": "input-otp-1.4.2.txt",
+    "source": "https://raw.githubusercontent.com/guilhermerodz/input-otp/81ccdb48c010d800b24942aa231909f0c971b1ca/LICENSE"
+  },
+  {
+    "package": "miniflare",
+    "version": "4.20260515.0",
+    "license": "MIT",
+    "file": "miniflare-4.20260515.0.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workers-sdk/miniflare%404.20260515.0/LICENSE-MIT"
+  },
+  {
+    "package": "miniflare",
+    "version": "5.20260903.0-alpha",
+    "file": "miniflare-5.20260903.0-alpha.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workers-sdk/miniflare%405.20260903.0-alpha/LICENSE-MIT"
+  },
+  {
+    "package": "react-remove-scroll-bar",
+    "version": "2.3.8",
+    "license": "MIT",
+    "file": "react-remove-scroll-bar-2.3.8.txt",
+    "source": "https://raw.githubusercontent.com/theKashey/react-remove-scroll-bar/master/LICENSE",
+    "scope": "Current upstream notice, retrieved 2026-09-07; installed package license metadata must match."
+  },
+  {
+    "package": "victory-vendor",
+    "version": "37.3.6",
+    "license": "MIT AND ISC",
+    "file": "victory-vendor-37.3.6.txt",
+    "source": "https://raw.githubusercontent.com/FormidableLabs/victory/v37.3.6/LICENSE.txt"
+  },
+  {
+    "package": "workerd",
+    "version": "1.20260515.1",
+    "license": "Apache-2.0",
+    "file": "workerd-1.20260515.1.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workerd/e8c16f4875b5228047f081beadbfe5d7aadb5b5d/LICENSE"
+  },
+  {
+    "package": "workerd",
+    "version": "1.20260903.1",
+    "license": "Apache-2.0",
+    "file": "workerd-1.20260903.1.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workerd/b73ce3ae105c35bafaaad864095079524573a465/LICENSE"
+  },
+  {
+    "package": "wrangler",
+    "version": "4.129.0",
+    "file": "wrangler-4.129.0.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workers-sdk/wrangler%404.129.0/LICENSE-APACHE"
+  },
+  {
+    "package": "wrangler",
+    "version": "4.92.0",
+    "license": "MIT OR Apache-2.0",
+    "file": "wrangler-4.92.0.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workers-sdk/wrangler%404.92.0/LICENSE-APACHE"
+  },
+  {
+    "package": "yoga-layout",
+    "version": "3.2.1",
+    "license": "MIT",
+    "file": "yoga-layout-3.2.1.txt",
+    "source": "https://raw.githubusercontent.com/facebook/yoga/v3.2.1/LICENSE"
+  }
+]

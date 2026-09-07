@@ -1,0 +1,86 @@
+.about-page {
+  min-height: 100dvh;
+  padding: 2rem 1rem;
+  background: #f5f6f8;
+  color: #203242;
+}
+.about-card {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  border: 1px solid #e2e6eb;
+  border-radius: 1.125rem;
+  background: #fff;
+  display: grid;
+  gap: 1.75rem;
+  font-size: 1rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.about-card h1 {
+  font-size: 1.8rem;
+  font-weight: 750;
+}
+.about-card h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.about-card p + p {
+  margin-top: 0.75rem;
+}
+.about-kicker,
+.about-card dt {
+  color: #596a7b;
+  font-size: 0.875rem;
+}
+.about-details {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+.about-details dd {
+  font-weight: 650;
+}
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1rem;
+}
+.about-links a,
+.about-back {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.about-beta {
+  border-left: 3px solid #d7a744;
+  padding-left: 1rem;
+}
+.about-card footer {
+  border-top: 1px solid #e2e6eb;
+  padding-top: 1rem;
+  font-size: 0.875rem;
+}
+.project-credit {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  align-items: center;
+  font-size: 0.875rem;
+  color: #596a7b;
+}
+.project-credit:hover {
+  text-decoration: underline;
+}
+.phone-main > .project-credit {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+  padding: 1rem 0;
+}
+.project-credit:focus-visible,
+.about-card a:focus-visible {
+  outline: 2px solid #203242;
+  outline-offset: 4px;
+}

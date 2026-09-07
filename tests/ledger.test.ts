@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {convertMinor,fxRate} from '../domain/ledger';
+test('explicit FX conversion respects all four currency scales and exact half rounding',()=>{assert.equal(convertMinor(101,'USD','KRW','1333.5'),1347);assert.equal(convertMinor(1500,'KRW','USD','0.00075'),113);assert.equal(convertMinor(12345,'CNY','VND','3500'),432075);assert.equal(convertMinor(-1500,'KRW','USD','0.00075'),-113);assert.equal(convertMinor(1,'USD','CNY','7.12345678'),7);});
+test('FX rejects implicit prices, scientific notation and unsafe conversion totals',()=>{for(const v of ['0','-1','1e3','NaN','Infinity','1.123456789'])assert.throws(()=>fxRate(v));assert.throws(()=>convertMinor(1e12,'VND','USD','99999999'));});

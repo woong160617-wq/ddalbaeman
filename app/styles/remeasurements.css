@@ -1,0 +1,113 @@
+.remeasurement-panel {
+  display: grid;
+  gap: 1rem;
+}
+.remeasurement-panel h3,
+.measurement-comparison h4 {
+  margin: 0 0 0.5rem;
+}
+.measurement-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.measurement-comparison > section {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  padding: 1rem;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.measurement-comparison > section:last-child {
+  border-color: var(--primary);
+}
+.measurement-comparison p,
+.measurement-comparison details,
+.measurement-basis {
+  font-size: 0.875rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.measurement-card {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  margin-block: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.measurement-card header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+.measurement-card header span {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+.measurement-delta {
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+.measurement-form,
+.measurement-payment,
+.measurement-review {
+  display: grid;
+  gap: 1rem;
+  padding-block: 1rem;
+}
+.measurement-form fieldset,
+.measurement-payment fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.measurement-evidence {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.measurement-notice {
+  background: var(--accent);
+  border-left: 3px solid var(--primary);
+  padding: 1rem;
+}
+.measurement-queue {
+  display: grid;
+  gap: 0.5rem;
+}
+.measurement-queue button {
+  text-align: left;
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  font-size: 1rem;
+}
+.measurement-queue small {
+  font-size: 0.875rem;
+}
+@media (max-width: 600px) {
+  .measurement-comparison {
+    grid-template-columns: 1fr;
+  }
+  .measurement-comparison > section {
+    padding: 0.75rem;
+  }
+}
+@media print {
+  .measurement-card,
+  .measurement-comparison {
+    break-inside: avoid;
+  }
+  .measurement-payment {
+    display: none;
+  }
+}

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><meta name="theme-color" content="#203242" /><title>
+    딸배맨 · 기기 대기열</title
+  ><style>
+    body {
+      font:
+        16px system-ui,
+        sans-serif;
+      background: #f5f7f9;
+      color: #203242;
+      margin: 0;
+      padding: 24px 16px;
+    }
+    main {
+      max-width: 600px;
+      margin: auto;
+    }
+    h1 {
+      font-size: 25px;
+    }
+    a,
+    button {
+      display: inline-block;
+      padding: 14px;
+      background: #203242;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      margin: 8px 8px 0 0;
+      text-decoration: none;
+      font: inherit;
+    }
+    input,
+    select {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      padding: 14px;
+      font: inherit;
+      margin: 10px 0;
+    }
+    p {
+      line-height: 1.6;
+    }
+    article {
+      background: white;
+      padding: 16px;
+      margin-top: 16px;
+      border-radius: 12px;
+      overflow-wrap: anywhere;
+    }
+    video {
+      width: 100%;
+    }
+  </style>
+  <main>
+    <h1>오프라인 스캔 · 출력 대기열</h1>
+    <p>
+      마지막 온라인 로그인 계정의 기기 작업입니다. 전송 후 서버 확인이 있어야
+      스캔이 반영됩니다. 서명과 정산은 온라인에서 처리하세요.
+    </p>
+    <form id="scan">
+      <label
+        >작업<select id="stage">
+          <option value="pickup">픽업 인수</option>
+          <option value="destination">배송지 스캔</option>
+        </select></label
+      ><label
+        >QR 내용<input
+          id="code"
+          required
+          maxlength="1000"
+          autocomplete="off" /></label
+      ><button>스캔 대기 저장</button
+      ><button type="button" id="camera">카메라 인식</button
+      ><button type="button" id="stop">카메라 중지</button
+      ><video hidden playsinline muted></video>
+    </form>
+    <button id="sync">연결 후 전송</button
+    ><a href="/driver?view=queue">기사 업무</a
+    ><a href="/merchant/app">업주 업무</a>
+    <p id="message" role="status"></p>
+    <p>
+      오프라인 스티커는 저장한 발행본입니다. 최근 수정 여부는 온라인에서
+      확인하세요. 인쇄창을 닫은 뒤 실제 출력물을 확인해야 출력 완료입니다.
+    </p>
+    <section id="tasks"></section>
+  </main>
+  <script type="module" src="/offline-work.js"></script>
+</html>
