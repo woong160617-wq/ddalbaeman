@@ -247,7 +247,10 @@ try {
       return { who, status: r.status };
     }),
   );
-  assert.deepEqual(race.map((x) => x.status).sort(), [200, 409]);
+  assert.deepEqual(
+    race.map((x) => x.status).sort((a, b) => a - b),
+    [200, 409],
+  );
   assertions++;
   const winner = race.find((x) => x.status === 200).who;
   const loser = race.find((x) => x.status === 409).who;
@@ -637,6 +640,7 @@ try {
   assertions += await testIntegrations20({ request, mf, db, base, hub, users });
   assertions += await testAbout({ mf });
   await testSharing({ request, db, base, join });
+  await testRobots({ request, db, base });
   assertions += await testLanguagePages({ mf });
   for (const route of [
     '/',
@@ -668,6 +672,7 @@ try {
 } finally {
   await mf.dispose();
 }
+import { testRobots } from './robots.integration.mjs';
 import { testSharing } from './sharing.integration.mjs';
 import { testTariffs } from './tariffs.integration.mjs';
 import { testLedger15 } from './ledger15.integration.mjs';

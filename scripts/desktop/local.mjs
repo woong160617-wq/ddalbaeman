@@ -195,15 +195,18 @@ if (process.argv.includes('--restore')) {
         '/welcome',
         '/?practice=1',
         '/share',
+        '/?view=robots',
         '/',
         '/favicon.svg',
         '/api/workspace?compact=1',
         '/api/sharing',
+        '/api/robots',
       ]) {
         const response = await fetch(origin + url, { headers });
         if (!response.ok) throw Error(url + ' ' + response.status);
         if (url === '/welcome' && !(await response.text()).includes('/?practice=1'))
           throw Error('Missing practice shortcut');
+        if (url === '/api/robots' && !Array.isArray((await response.json()).runs)) throw Error('No training fleet');
         if (url === '/api/sharing' && !(await response.json()).manager) throw Error('No space manager');
         if (url.includes('workspace')) {
           const {member} = await response.json();

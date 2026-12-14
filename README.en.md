@@ -6,7 +6,20 @@
 
 Official source: [woong160617-wq/ddalbaeman](https://github.com/woong160617-wq/ddalbaeman) · [First beta release notes](docs/releases/v0.1.0-beta.md)
 
-A modular logistics workspace for administrators, merchants and drivers. It covers QR sticker waybills, pickup and warehouse scans, delivery signatures, flight/master tracking, packing lists and consolidation, pricing and settlement statements. The merchant workspace runs on desktop and as an installable mobile web app; the driver interface is designed for phones.
+Ddalbaeman helps senders, drivers and warehouses track each box from pickup to arrival. Scan only the boxes you receive. The order shows what is still missing.
+
+## Try one order
+
+- **One Windows PC** · Extract the separate Windows x64 trial ZIP and double-click `Start.cmd`. Choose **Start on this PC → Practice one order without saving**. Tap both sample boxes at pickup and again at the warehouse. [First steps and backups](docs/start.md#english)
+- **Shared server** · Give the [source ZIP](https://github.com/woong160617-wq/ddalbaeman/archive/refs/heads/main.zip) to your administrator to set up sign-in and storage. GitHub provides source code. The PC trial is distributed separately and keeps its data on that PC.
+
+## What you can do
+
+- Drivers can choose one or two jobs per day at `/driver` and accept jobs manually. Check the fee with the dispatcher if no estimate is shown.
+- Hosts can offer a spare room or other space at `/share`. Set hours and capacity, get approval, scan incoming boxes and release capacity after physical handover. Host fees require separate arrangements.
+- Administrators and dispatchers can open **Robot delivery simulator → Auto-assign a robot**. Confirm two boxes and enter the practice code after arrival in about 15 seconds. [Try a blocked route or human takeover](docs/robot-delivery.md#english). Simulations keep a separate log, leave live orders and charges unchanged and send no device commands.
+
+Merchants can manage packing lists, flights, rates and settlement statements from `/merchant` or the installable web app at `/merchant/app`.
 
 Separate language packs cover Korean, English, Simplified Chinese, Vietnamese, Japanese, Russian and Spanish. Monetary records support KRW, CNY, USD and VND. Selecting a language does not change currencies or accounting rules.
 

@@ -18,7 +18,7 @@ Windows 64비트용 ZIP을 모두 풀고 Start.cmd를 두 번 누르세요. 브�
 
 ## 2. 외부 서버에서 함께 쓰기
 
-서버용 소스 ZIP은 서버 관리자에게 전달하세요. 내 PC의 주문은 들어 있지 않습니다. PC 버전을 인터넷에 노출하지 마세요. 서버 관리자는 아래 설치 문서에 따라 로그인과 저장소를 연결한 뒤 사용자에게 접속 주소를 안내합니다. 기존 서버는 백업 후 공유 집하지와 기사 한도를 추가하는 0027_shared_spaces.sql까지 미적용 마이그레이션을 순서대로 적용하세요.
+서버용 소스 ZIP은 서버 관리자에게 전달하세요. 내 PC의 주문은 들어 있지 않습니다. PC 버전을 인터넷에 노출하지 마세요. 서버 관리자는 아래 설치 문서에 따라 로그인과 저장소를 연결한 뒤 사용자에게 접속 주소를 안내합니다. 기존 서버는 백업 후 모의운행 기록을 분리하는 0028_robot_simulation.sql까지 미적용 마이그레이션을 순서대로 적용하세요.
 
 [서버 관리자 안내](local-setup.md) · [박스 인계 예시](handover.md)
 
@@ -31,6 +31,12 @@ Windows 64비트용 ZIP을 모두 풀고 Start.cmd를 두 번 누르세요. 브�
 - 공간 제공자는 ‘QR 스캔 · 입고’에서 기사가 인수한 박스만 한 개씩 확인합니다. 입고 후에도 자리를 사용합니다. 모두 내보내고 ‘반출 확인’을 누르세요. 누락된 경우 관리자가 실제 반출을 확인하고 사유를 기록합니다.
 - 접속 주소 뒤에 /share 를 붙여 내 공간을 다시 열 수 있습니다. 현재 계정당 한 곳을 운영할 수 있습니다. 공간 사용료 자동 지급은 지원하지 않습니다. 예상 지급액이 없는 기사 일감은 수락 전에 관리자와 보수를 확인하세요.
 
+## 4. 로봇 배송 연습하기
+
+관리자 또는 배차 담당자로 ‘로봇 모의운행’을 엽니다. 가상 주문과 정상 운행을 그대로 두고 ‘로봇 자동 배차’를 누르세요. 박스 두 개를 차례로 확인하면 출발합니다. 약 15초 뒤 화면에 나오는 6자리 번호를 입력하고 ‘인계 확인’을 누르세요.
+
+‘경로 차단’으로 한 번 더 해 보세요. 멈춘 이유를 읽고 ‘사람에게 전환’을 눌러 모의운행을 마칩니다. 연습 기록은 따로 저장됩니다. 실제 로봇이나 기사에게 배차되지 않고 주문과 정산도 바뀌지 않습니다.
+
 ## 简体中文
 
 1. 单机试用。解压 Windows x64 压缩包，双击 Start.cmd，选择简体中文，点击“在本机开始”。仅供当前 Windows 用户试用，请使用模拟数据。保存后关闭运行窗口。
@@ -40,7 +46,9 @@ Windows 64비트용 ZIP을 모두 풀고 Start.cmd를 두 번 누르세요. 브�
 
 兼职司机可在司机首页选择每天 1 单或 2 单并切换为出车状态。此模式关闭自动派单，进行中的订单和今天接单并完成的订单都计入限额。未显示报酬时，请在接单前与管理员确认。
 
-登录后在注册页选择“提供我的场地作为集货点”或打开 /share。每个账户可申请一个闲置场地或住宅，填写每日营业时间和可存放箱数。公开名称和区域不能含详细地址或电话。管理员批准后即可预约。订单提交时占用容量，暂停预约不影响已有订单。仅对司机已取件的箱子逐箱扫码入库。全部实际出库后点击“确认出库”释放容量。漏确认时由管理员核实并填写原因。不自动发放场地费用。单机试用会保存此处的操作，请使用虚拟资料。服务器升级前先备份，并按顺序执行至 0027_shared_spaces.sql。
+登录后在注册页选择“提供我的场地作为集货点”或打开 /share。每个账户可申请一个闲置场地或住宅，填写每日营业时间和可存放箱数。公开名称和区域不能含详细地址或电话。管理员批准后即可预约。订单提交时占用容量，暂停预约不影响已有订单。仅对司机已取件的箱子逐箱扫码入库。全部实际出库后点击“确认出库”释放容量。漏确认时由管理员核实并填写原因。不自动发放场地费用。单机试用会保存此处的操作，请使用虚拟资料。服务器升级前先备份，并按顺序执行至 0028_robot_simulation.sql。
+
+管理员或调度员点击“机器人配送模拟”，保留模拟订单和正常运行，点击“自动分配机器人”。逐箱确认装载后约 15 秒到达，输入屏幕上的 6 位练习码并点击“确认交接”。模拟路线受阻时可以转人工处理。记录单独保存，不会控制设备、给司机派单或更改正式订单及对账数据。
 
 关闭程序后，运行 Backup.cmd 备份。按 Win + R，输入 %LOCALAPPDATA%\Ddalbaeman。将 backups 另存至其他磁盘。恢复前先将原 data 文件夹改名保留，再运行 Restore.cmd。只有在 data 不存在时才会恢复最近一次完成的备份。
 
@@ -53,8 +61,10 @@ Choose “Practice one order without saving” first. Tap both boxes at pickup. 
 
 Drivers can select 1 or 2 jobs per day and go online. This turns off automatic assignment. Ongoing jobs and jobs accepted and completed today count toward the limit in the hub's time zone. Confirm pay with the dispatcher before accepting if no estimate is shown.
 
-Sign in and choose “Offer my space for parcels” at signup or open /share. Apply for one space per account, with daily hours and box capacity. Keep addresses and phone numbers out of the public name and area. A separate manager approves server applications. The PC trial allows self-approval and saves these changes, so use fictional details. Upgrade servers by backing up first and applying migrations through 0027_shared_spaces.sql.
+Sign in and choose “Offer my space for parcels” at signup or open /share. Apply for one space per account, with daily hours and box capacity. Keep addresses and phone numbers out of the public name and area. A separate manager approves server applications. The PC trial allows self-approval and saves these changes, so use fictional details. Upgrade servers by backing up first and applying migrations through 0028_robot_simulation.sql.
 
 Orders reserve space immediately. Pausing bookings preserves existing orders. Scan each box after driver pickup. Confirm handover only when all boxes have physically left. A manager can record a missed confirmation with a reason. Host fees are not paid automatically.
+
+As an administrator or dispatcher, open “Robot delivery simulator”. Keep the sample order and normal trip, select “Auto-assign a robot” and confirm both boxes. After about 15 seconds, enter the six digits shown and select “Confirm handover”. Try a blocked route and select “Hand over to a person”. The simulation saves a separate log. It sends no device commands, assigns no driver and leaves orders and charges unchanged.
 
 Close the app and run Backup.cmd. Press Win + R and enter %LOCALAPPDATA%\Ddalbaeman. Keep a copy of backups on a separate drive. Preserve the existing data directory under another name before running Restore.cmd. Restore only uses the most recent completed copy when data does not exist.

@@ -37,6 +37,7 @@ export function staffRouteAllowed(m: Member, route: string) {
     ].includes(path)
   )
     return read;
+  if (path === '/api/robots') return p === 'dispatch';
   if (path.startsWith('/api/approvals')) return true;
   if (path.startsWith('/api/integrations'))
     return p === 'dispatch' || (read && ['reception', 'warehouse'].includes(p));
@@ -120,6 +121,7 @@ export function staffViewAllowed(m: Member, view: string) {
       'customs',
     ],
     dispatch: [
+      'robots',
       'scan',
       'delivery',
       'consols',

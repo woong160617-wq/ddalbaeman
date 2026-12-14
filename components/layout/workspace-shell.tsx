@@ -3,6 +3,7 @@ import { useAppLocale } from '@/features/i18n/provider';
 import { projectInfo } from '@/domain/project';
 import { ProjectCredit } from '@/features/about/project-credit';
 import {
+  Bot,
   Box,
   LayoutDashboard,
   Truck,
@@ -43,6 +44,7 @@ export const navigation = [
   { id: 'remeasurements', label: '입고 실측 · 차액 승인', icon: ReceiptText },
   { id: 'flights', label: '항편 · 단가', icon: Plane },
   { id: 'flight-capacity', label: '항편 적재 한도', icon: Plane },
+  { id: 'robots', label: '로봇 모의운행', icon: Bot },
   { id: 'hardware', label: '업체 장비 · 프린터·저울', icon: ScanLine },
   { id: 'integrations', label: '외부 추적 자료 · 연동 준비', icon: Plane },
   {

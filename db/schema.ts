@@ -259,3 +259,52 @@ export const spaceReservations = sqliteTable(
   },
   (t) => [index('idx_reserved_space').on(t.spaceId, t.releasedAt)],
 );
+
+// Simulation owns its state and event log. No external device tokens or customer data.
+export const robotRuns = sqliteTable(
+  'robot_runs',
+  {
+    id: text().primaryKey(),
+    orderId: text(),
+    orderRevision: text(),
+    reference: text().notNull(),
+    activeOrder: text(),
+    activeRobot: text(),
+    robot: text().notNull(),
+    boxes: integer().notNull(),
+    weight: real().notNull(),
+    loaded: integer().notNull(),
+    phase: text().notNull(),
+    scenario: text().notNull(),
+    reason: text().notNull(),
+    started: integer().notNull(),
+    progress: integer().notNull(),
+    failures: integer().notNull(),
+    pin: text().notNull(),
+    revision: text().notNull(),
+    created: integer().notNull(),
+    updated: integer().notNull(),
+  },
+  (t) => [
+    uniqueIndex('idx_robot_order').on(t.activeOrder),
+    uniqueIndex('idx_robot_busy').on(t.activeRobot),
+    index('idx_robot_recent').on(t.updated),
+  ],
+);
+export const robotEvents = sqliteTable(
+  'robot_events',
+  {
+    id: text().primaryKey(),
+    runId: text()
+      .notNull()
+      .references(() => robotRuns.id),
+    operator: text().notNull(),
+    action: text().notNull(),
+    phase: text().notNull(),
+    robot: text().notNull(),
+    reason: text().notNull(),
+    loaded: integer().notNull(),
+    at: integer().notNull(),
+  },
+  (t) => [index('idx_robot_history').on(t.runId, t.at)],
+);

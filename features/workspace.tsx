@@ -2,7 +2,7 @@
 import { useAppLocale } from '@/features/i18n/provider';
 import { useEffect, useState } from 'react';
 import { StartGuide, Practice, PracticeButton } from './start/guide';
-import { RefreshCw } from 'lucide-react';
+import { Bot, RefreshCw } from 'lucide-react';
 import { WorkspaceShell } from '@/components/layout/workspace-shell';
 import { Choice, Feedback } from '@/components/shared/controls';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -24,6 +24,7 @@ import { MembershipManager } from './registration/membership-manager';
 import { AccountPanel } from './registration/account-panel';
 import { FlightBoard } from './flights/flight-board';
 import { CapacityBoard } from './capacity/board';
+import { RobotBoard } from './robots/board';
 import { HardwareBoard } from './hardware/board';
 import { IntegrationsBoard } from './integrations/board';
 import { ExternalNoticeInbox } from './integrations/notice-inbox';
@@ -67,6 +68,7 @@ function initialRoute() {
     'billing',
     'flights',
     'flight-capacity',
+    'robots',
     'hardware',
     'integrations',
     'external-notices',
@@ -408,6 +410,16 @@ export function WorkspaceApp({
       {visibleView === 'dashboard' && (
         <>
           <div className="start-tools start-top">
+            {role === 'admin' && staffViewAllowed(data.member, 'robots') && (
+              <button
+                className="btn"
+                type="button"
+                onClick={() => navigate('robots')}
+              >
+                <Bot size={17} />
+                {tr('로봇 모의운행')}
+              </button>
+            )}
             {(data.member.role !== 'admin' || supervisor(data.member)) && (
               <Link href="/share" className="btn share-entry">
                 {canGuide
@@ -511,6 +523,9 @@ export function WorkspaceApp({
           initialFlightId={flightFilter}
           onUpdated={refresh}
         />
+      )}
+      {visibleView === 'robots' && role === 'admin' && (
+        <RobotBoard orders={orders} onOpen={setSelected} />
       )}
       {visibleView === 'hardware' && (
         <HardwareBoard

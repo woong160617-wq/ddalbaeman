@@ -10,6 +10,7 @@ import type { Order, Workspace } from '../domain/types';
 import { OrderActions } from '../features/orders/order-actions';
 import { HandoverPanel } from '../features/orders/handover-panel';
 import { StartGuide, PracticeView } from '../features/start/guide';
+import { FleetView } from '../features/robots/board';
 import { DriverLimit } from '../features/sharing/driver-limit';
 import { SpaceForm } from '../features/sharing/portal';
 import { Overview } from '../features/dashboard/overview';
@@ -31,6 +32,38 @@ const noOp = () => {};
 const adminRole = 'admin' as const;
 
 for (const code of codes) {
+  void test(`${code}: simulated dispatch starts with a sample and no live delivery control`, async () => {
+    const messages = await loadMessages(code),
+      tr = createTranslator(messages);
+    const html = renderToStaticMarkup(
+      <LocaleProvider initialLocale={code} initialMessages={messages}>
+        <FleetView
+          data={{ runs: [], events: [], now: 0 }}
+          orders={[]}
+          selected=""
+          select={noOp}
+          send={async () => {}}
+          busy={false}
+          onOpen={noOp}
+        />
+      </LocaleProvider>,
+    );
+    for (const key of [
+      '가상 주문 · 박스 2개',
+      '배터리',
+      '로봇 자동 배차',
+      '일시 지연',
+      '경로 차단',
+      '통신 끊김',
+    ])
+      assert.ok(html.includes(escape(tr(key))), key);
+    assert.ok(!html.includes(escape(tr('오더 상세'))));
+    if (code !== 'ko')
+      assert.doesNotMatch(
+        html.replace(/<select[^>]*id="app-language"[\s\S]*?<\/select>/g, ''),
+        /[가-힣]/,
+      );
+  });
   void test(`${code}: part-time limits and the shared space application are translated`, async () => {
     const messages = await loadMessages(code),
       tr = createTranslator(messages);
