@@ -22,7 +22,21 @@ export interface PackingItem {
   brand: string;
   remark: string;
 }
+export interface VendorTrade {
+  from: string;
+  to: string;
+  currency: import('../money').Currency;
+  invoiceNo: string;
+  invoiceDate: string;
+  incoterm: string;
+  place: string;
+  seller: string;
+  sellerAddress: string;
+  prices: string[];
+}
 export interface PackingDocument {
+  trade?: VendorTrade;
+  localVendor?: boolean;
   version: typeof packingVersion;
   orderId: string;
   reference: string;

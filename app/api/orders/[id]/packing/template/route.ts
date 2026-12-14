@@ -10,6 +10,7 @@ export async function GET(
       await actor('GET /api/orders/[id]/packing/template'),
       (await ctx.params).id,
       new URL(request.url).searchParams.get('fresh') === '1',
+      new URL(request.url).searchParams.get('lane') || '',
     );
   } catch (e) {
     return respond(async () => {

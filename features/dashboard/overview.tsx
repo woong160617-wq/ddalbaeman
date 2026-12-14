@@ -39,6 +39,7 @@ export function Overview({
   const { t: tr, locale } = useAppLocale();
   const { data: totals, error } = useLiveResource<{
     total: number;
+    attention: number;
     boxes: number;
     pending: number;
     transit: number;
@@ -78,7 +79,9 @@ export function Overview({
     .filter((o) => !['received', 'cancelled'].includes(o.status))
     .sort((a, b) => a.deadline.localeCompare(b.deadline))
     .slice(0, 5);
-  const issues = orders.filter((o) => o.status === 'issue' || isLate(o));
+  const issues =
+    totals?.attention ??
+    orders.filter((o) => o.status === 'issue' || isLate(o)).length;
   const selectedHub =
     hubs.find((h) => h.id === partner?.hubId) || hubs.find((h) => h.active);
   return (
@@ -114,7 +117,7 @@ export function Overview({
           {role === 'driver' ? tr('QR 인수 스캔') : tr('오더 접수')}
         </button>
       </div>
-      {issues.length > 0 && (
+      {issues > 0 && (
         <button
           className="notice warning w-full text-left"
           onClick={() => onNavigate('orders')}
@@ -122,7 +125,7 @@ export function Overview({
           <Clock3 size={17} />
           <span>
             {tr('마감이 지났거나 확인이 필요한 오더: {0}건', {
-              '0': issues.length,
+              '0': issues,
             })}
           </span>
           <ArrowRight size={16} className="ml-auto" />

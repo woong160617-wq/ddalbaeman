@@ -47,6 +47,12 @@ export async function customsDraft(m: Member, key: string) {
       merchantName: order.merchantName,
       customerName: order.customerName,
     },
+    intake: await first<{ lane: string; stale: number; stamp: string }>(
+      `SELECT lane,stale,${intakeStamp} stamp FROM customs_intake v WHERE orderId=?`,
+      key,
+    ),
+    pickedCount: order.pickedCount,
+    boxes: order.boxes,
     packingId: packing?.id || '',
     packing: document,
     draft,
@@ -82,6 +88,8 @@ export async function customsDocument(m: Member, key: string) {
     document: JSON.parse(r.snapshot) as CustomsSnapshot,
   };
 }
+export const intakeStamp =
+  "v.packingId||':'||v.lastMutation||':'||v.savedRevision||':'||v.flightId||':'||v.flightRevision||':'||v.masterRevision";
 export async function listCustoms(m: Member, p: URLSearchParams) {
   ensure(
     m.role !== 'driver',
@@ -93,8 +101,11 @@ export async function listCustoms(m: Member, p: URLSearchParams) {
     merchant = m.role === 'admin' ? p.get('merchantId') : m.partnerId,
     q = text(p.get('q') || '', '검색어', 100, false),
     where =
-      "(o.status<>'cancelled' OR EXISTS(SELECT 1 FROM customs_documents c WHERE c.orderId=o.id)) AND (?='' OR o.merchantId=?) AND (instr(o.reference,?)>0 OR instr(o.merchantName,?)>0 OR instr(o.customerName,?)>0)",
-    values = [merchant || '', merchant || '', q, q, q];
+      (p.get('ready') === '1'
+        ? 'EXISTS (SELECT 1 FROM customs_intake a WHERE a.orderId=o.id) AND '
+        : '') +
+      "(o.status<>'cancelled' OR EXISTS(SELECT 1 FROM customs_documents c WHERE c.orderId=o.id)) AND (?='' OR o.merchantId=?) AND (instr(o.reference,?)>0 OR instr(o.merchantName,?)>0 OR instr(o.customerName,?)>0 OR EXISTS(SELECT 1 FROM shipment_flights fs JOIN flight_masters fm ON fm.flightId=fs.flightId WHERE fs.orderId=o.id AND instr(fm.masterNumber,?)>0))",
+    values = [merchant || '', merchant || '', q, q, q, q];
   return {
     rows: await all<
       Pick<Order, 'id' | 'reference' | 'merchantName' | 'customerName'> & {
@@ -102,7 +113,7 @@ export async function listCustoms(m: Member, p: URLSearchParams) {
         documents: number;
       }
     >(
-      `SELECT o.id,o.reference,o.merchantName,o.customerName,coalesce(p.revision,'') packingId,(SELECT count(*) FROM customs_documents c WHERE c.orderId=o.id) documents FROM orders o LEFT JOIN packings p ON p.orderId=o.id WHERE ${where} ORDER BY o.createdAt DESC,o.id LIMIT 30 OFFSET ?`,
+      `SELECT o.id,o.reference,o.merchantName,o.customerName,o.status,o.pickedCount,o.boxes, coalesce(p.revision,'') packingId, (SELECT count(*) FROM customs_documents c WHERE c.orderId=o.id) documents, v.stale,v.master,${intakeStamp} stamp, CASE WHEN json_valid(r.documentJson) THEN CASE WHEN json_extract(r.documentJson,'$.localVendor') THEN 'local' ELSE json_extract(r.documentJson,'$.trade.from')||'-'||json_extract(r.documentJson,'$.trade.to') END END lane FROM (SELECT o.* FROM orders o WHERE ${where} ORDER BY o.createdAt DESC,o.id LIMIT 30 OFFSET ?) o LEFT JOIN packings p ON p.orderId=o.id LEFT JOIN packing_revisions r ON r.id=p.revision LEFT JOIN customs_intake v ON v.orderId=o.id ORDER BY o.createdAt DESC,o.id`,
       ...values,
       page * 30,
     ),

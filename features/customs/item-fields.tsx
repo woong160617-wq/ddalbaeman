@@ -1,4 +1,5 @@
 'use client';
+import { Codes } from './codes';
 import { useState } from 'react';
 import type { PackingDocument } from '@/domain/packing/types';
 import type { CustomsValue } from '@/domain/customs/types';
@@ -33,15 +34,27 @@ export function CustomsItemFields({
           '품명·수량·단위는 패킹 원본을 사용합니다. 단가는 소수 6자리까지, 품목 총액은 통화 최소 단위로 반올림합니다.',
         )}
       </p>
+      {packing.trade && (
+        <p className="notice warning">
+          {tr('HS 후보는 참고용입니다. 용도·세부 재질·현지 세번을 확인하세요.')}
+        </p>
+      )}
       <div className="table-scroll">
         <table className="data-table">
           <thead>
             <tr>
-              {['품목', '박스', '품명', '수량', '단가', '원산지', 'HS코드'].map(
-                (k) => (
-                  <th key={k}>{tr(k)}</th>
-                ),
-              )}
+              {[
+                '품목',
+                '박스',
+                '품명',
+                '수량',
+                '단가',
+                '원산지',
+                'HS코드',
+                ...(packing.trade ? ['국가별 코드'] : []),
+              ].map((k) => (
+                <th key={k}>{tr(k)}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -87,6 +100,21 @@ export function CustomsItemFields({
                       onChange={(e) => change(i.line, 'hsCode', e.target.value)}
                     />
                   </td>
+                  {packing.trade && (
+                    <td>
+                      <Codes
+                        item={i}
+                        from={packing.trade.from}
+                        to={packing.trade.to}
+                        value={v}
+                        change={(next) =>
+                          onChange(
+                            values.map((x) => (x.line === i.line ? next : x)),
+                          )
+                        }
+                      />
+                    </td>
+                  )}
                 </tr>
               );
             })}

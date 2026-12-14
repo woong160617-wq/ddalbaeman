@@ -2,6 +2,7 @@ import test from 'node:test';
 import './handover.test';
 import './start.test';
 import './robots.test';
+import './trade.test';
 import './weights.test';
 import './polling.test';
 import './ops11.test';

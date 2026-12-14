@@ -12,7 +12,7 @@ if sha256(node.read_bytes()).hexdigest() != digest:
     raise ValueError("Expected the official Node 24.24.0 win-x64/node.exe")
 if "project_id" in json.loads((root / ".openai/hosting.json").read_text("utf8")):
     raise ValueError("Use a public source checkout without a Site identifier")
-for required in ["dist/server/index.js", "dist/client/favicon.svg", "drizzle/0026_collection_places.sql"]:
+for required in ["dist/server/index.js", "dist/client/favicon.svg", "drizzle/0029_trip_locations.sql"]:
     if not (root / required).is_file():
         raise ValueError("Build first: " + required)
 
@@ -66,6 +66,8 @@ with ZipFile(destination, "x", ZIP_DEFLATED, compresslevel=4) as archive:
                  "scripts/desktop/welcome.html"]:
         add(root / name)
     archive.write(root / "docs/start.md", "Readme.txt")
+    for guide in ("trade-workflow.md", "field-kit.md"):
+        archive.write(root / "docs" / guide, guide)
     for file in (root / "drizzle").glob("*.sql"):
         add(file)
     for folder in ["dist/client", "dist/server"]:

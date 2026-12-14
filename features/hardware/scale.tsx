@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { HardwareProfile, HardwareReading } from '@/domain/hardware/types';
+import { freshWeight } from '@/domain/hardware/auto';
 import { parseScale } from '@/domain/hardware/validation';
 import { useAppLocale } from '@/features/i18n/provider';
 import { Feedback, Field } from '@/components/shared/controls';
@@ -24,6 +25,8 @@ function ScaleReader({
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [success, setSuccess] = useState(''),
+    [auto, setAuto] = useState(false),
+    [stamp, measured] = useState(''),
     [connected, setConnected] = useState(false),
     connection = useRef<HardwareConnection | null>(null),
     controller = useRef<AbortController | null>(null),
@@ -37,10 +40,57 @@ function ScaleReader({
     [],
   );
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
+  async function readScale(c: HardwareConnection, automatic: boolean) {
+    const current = generation.current;
+    setBusy(true);
+    setReading(null);
+    setRaw('');
+    setConfirmed(false);
+    setSuccess('');
+    setError('');
+    measured('');
+    controller.current = new AbortController();
+    try {
+      const line = await c.read(
+        automatic
+          ? freshWeight(profile.config)
+          : (s) => {
+              try {
+                return parseScale(s, profile.config).stable;
+              } catch {
+                return false;
+              }
+            },
+        controller.current.signal,
+      );
+      if (current !== generation.current) return;
+      setReading(parseScale(line, profile.config));
+      setRaw(line);
+      measured(new Date().toLocaleTimeString());
+      setRequestId(crypto.randomUUID());
+    } catch (e) {
+      if (current === generation.current) setError(message(e));
+      await c.close().catch(() => {});
+      connection.current = null;
+      setConnected(false);
+    } finally {
+      if (automatic) {
+        await c.close().catch(() => {});
+        connection.current = null;
+        setConnected(false);
+      }
+      setBusy(false);
+    }
+  }
   async function connect() {
     setBusy(true);
     setError('');
     const current = generation.current;
+    setReading(null);
+    setRaw('');
+    setConfirmed(false);
+    setSuccess('');
+    measured('');
     try {
       const c = await connectHardware(profile);
       if (current !== generation.current) {
@@ -49,6 +99,7 @@ function ScaleReader({
       }
       connection.current = c;
       setConnected(true);
+      if (auto) await readScale(c, true);
     } catch (e) {
       setError(message(e));
     } finally {
@@ -83,6 +134,22 @@ function ScaleReader({
         </Field>
       ) : (
         <div className="button-row">
+          <label>
+            <input
+              type="checkbox"
+              disabled={connected || busy}
+              checked={auto}
+              onChange={(e) => setAuto(e.target.checked)}
+            />
+            {tr('연결 후 자동 계근')}
+          </label>
+          {auto && (
+            <p aria-live="polite">
+              {tr(
+                '빈 저울을 연결하고 0이 표시된 뒤 물건을 올리세요. 같은 안정값을 세 번 확인합니다.',
+              )}
+            </p>
+          )}
           <button
             className="btn"
             type="button"
@@ -95,34 +162,7 @@ function ScaleReader({
             className="btn"
             type="button"
             disabled={busy || !connected}
-            onClick={async () => {
-              setBusy(true);
-              setError('');
-              setReading(null);
-              setConfirmed(false);
-              controller.current = new AbortController();
-              const current = generation.current;
-              try {
-                const line = await connection.current!.read((line) => {
-                  try {
-                    return parseScale(line, profile.config).stable;
-                  } catch {
-                    return false;
-                  }
-                }, controller.current.signal);
-                if (current !== generation.current) return;
-                setReading(parseScale(line, profile.config));
-                setRaw(line);
-                setRequestId(crypto.randomUUID());
-              } catch (e) {
-                setError(message(e));
-                await connection.current?.close().catch(() => {});
-                connection.current = null;
-                setConnected(false);
-              } finally {
-                setBusy(false);
-              }
-            }}
+            onClick={() => void readScale(connection.current!, false)}
           >
             {tr('안정 중량 읽기')}
           </button>
@@ -142,7 +182,7 @@ function ScaleReader({
       )}
       {reading && (
         <output>
-          {reading.grams / 1000} kg · {reading.raw}
+          {reading.grams / 1000} kg · {reading.raw} · {stamp}
         </output>
       )}
       <label>
@@ -173,6 +213,12 @@ function ScaleReader({
               confirmed,
             });
             setReading(r);
+            setConfirmed(false);
+            if (auto) {
+              setReading(null);
+              setRaw('');
+              measured('');
+            }
             onUse?.(r.grams / 1000);
             setSuccess(
               onUse

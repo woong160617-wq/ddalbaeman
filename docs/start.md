@@ -18,7 +18,7 @@ Windows 64비트용 ZIP을 모두 풀고 Start.cmd를 두 번 누르세요. 브�
 
 ## 2. 외부 서버에서 함께 쓰기
 
-서버용 소스 ZIP은 서버 관리자에게 전달하세요. 내 PC의 주문은 들어 있지 않습니다. PC 버전을 인터넷에 노출하지 마세요. 서버 관리자는 아래 설치 문서에 따라 로그인과 저장소를 연결한 뒤 사용자에게 접속 주소를 안내합니다. 기존 서버는 백업 후 모의운행 기록을 분리하는 0028_robot_simulation.sql까지 미적용 마이그레이션을 순서대로 적용하세요.
+서버용 소스 ZIP은 서버 관리자에게 전달하세요. 내 PC의 주문은 들어 있지 않습니다. PC 버전을 인터넷에 노출하지 마세요. 서버 관리자는 아래 설치 문서에 따라 로그인과 저장소를 연결한 뒤 사용자에게 접속 주소를 안내합니다. 기존 서버는 백업 후 통관 초안과 위치 공유를 추가하는 0029_trip_locations.sql까지 미적용 마이그레이션을 순서대로 적용하세요.
 
 [서버 관리자 안내](local-setup.md) · [박스 인계 예시](handover.md)
 
@@ -37,7 +37,15 @@ Windows 64비트용 ZIP을 모두 풀고 Start.cmd를 두 번 누르세요. 브�
 
 ‘경로 차단’으로 한 번 더 해 보세요. 멈춘 이유를 읽고 ‘사람에게 전환’을 눌러 모의운행을 마칩니다. 연습 기록은 따로 저장됩니다. 실제 로봇이나 기사에게 배차되지 않고 주문과 정산도 바뀌지 않습니다.
 
+## 5. 국내·국제 배송과 장비
+
+전용 패킹리스트의 ‘벤더용 양식’에서 국내 또는 국제 구간을 선택하세요. 국제용은 고객의 패킹 저장과 기사의 전량 인수가 끝나면 ‘상업송장 · 통관 자료’에서 검토할 수 있습니다. 세관 전송과 세무기관 발행·납부는 별도입니다. GPS는 실제 기사 계정과 동의가 필요한 서버용 기능입니다.
+
+[통관과 월별 정산](trade-workflow.md) · [스캐너·저울·GPS](field-kit.md)
+
 ## 简体中文
+
+国内件选择国内配送，跨境件选择起运国和目的国。保存供应商模板并全部揽收后可核对报关草稿。详见 trade-workflow.md 和 field-kit.md。
 
 1. 单机试用。解压 Windows x64 压缩包，双击 Start.cmd，选择简体中文，点击“在本机开始”。仅供当前 Windows 用户试用，请使用模拟数据。保存后关闭运行窗口。
 2. 多人使用。请将服务器源码包交给管理员配置登录和存储。本机数据不会上传。请勿将单机版直接连接至公网。
@@ -46,13 +54,15 @@ Windows 64비트용 ZIP을 모두 풀고 Start.cmd를 두 번 누르세요. 브�
 
 兼职司机可在司机首页选择每天 1 单或 2 单并切换为出车状态。此模式关闭自动派单，进行中的订单和今天接单并完成的订单都计入限额。未显示报酬时，请在接单前与管理员确认。
 
-登录后在注册页选择“提供我的场地作为集货点”或打开 /share。每个账户可申请一个闲置场地或住宅，填写每日营业时间和可存放箱数。公开名称和区域不能含详细地址或电话。管理员批准后即可预约。订单提交时占用容量，暂停预约不影响已有订单。仅对司机已取件的箱子逐箱扫码入库。全部实际出库后点击“确认出库”释放容量。漏确认时由管理员核实并填写原因。不自动发放场地费用。单机试用会保存此处的操作，请使用虚拟资料。服务器升级前先备份，并按顺序执行至 0028_robot_simulation.sql。
+登录后在注册页选择“提供我的场地作为集货点”或打开 /share。每个账户可申请一个闲置场地或住宅，填写每日营业时间和可存放箱数。公开名称和区域不能含详细地址或电话。管理员批准后即可预约。订单提交时占用容量，暂停预约不影响已有订单。仅对司机已取件的箱子逐箱扫码入库。全部实际出库后点击“确认出库”释放容量。漏确认时由管理员核实并填写原因。不自动发放场地费用。单机试用会保存此处的操作，请使用虚拟资料。服务器升级前先备份，并按顺序执行至 0029_trip_locations.sql。
 
 管理员或调度员点击“机器人配送模拟”，保留模拟订单和正常运行，点击“自动分配机器人”。逐箱确认装载后约 15 秒到达，输入屏幕上的 6 位练习码并点击“确认交接”。模拟路线受阻时可以转人工处理。记录单独保存，不会控制设备、给司机派单或更改正式订单及对账数据。
 
 关闭程序后，运行 Backup.cmd 备份。按 Win + R，输入 %LOCALAPPDATA%\Ddalbaeman。将 backups 另存至其他磁盘。恢复前先将原 data 文件夹改名保留，再运行 Restore.cmd。只有在 data 不存在时才会恢复最近一次完成的备份。
 
 ## English
+
+Choose domestic delivery or select the countries on the vendor form. International customs drafts appear after saving the packing list and scanning all boxes at pickup. See trade-workflow.md and field-kit.md.
 
 1. One PC. Extract the Windows x64 ZIP, double-click Start.cmd, select English and choose Start on this PC. This trial uses one Windows profile as the administrator. Use sample records. Save before closing the launcher window.
 2. Shared server. Give the server source archive to your administrator to configure sign-in and storage. Local records are excluded. Never expose the desktop trial to the internet.
@@ -61,7 +71,7 @@ Choose “Practice one order without saving” first. Tap both boxes at pickup. 
 
 Drivers can select 1 or 2 jobs per day and go online. This turns off automatic assignment. Ongoing jobs and jobs accepted and completed today count toward the limit in the hub's time zone. Confirm pay with the dispatcher before accepting if no estimate is shown.
 
-Sign in and choose “Offer my space for parcels” at signup or open /share. Apply for one space per account, with daily hours and box capacity. Keep addresses and phone numbers out of the public name and area. A separate manager approves server applications. The PC trial allows self-approval and saves these changes, so use fictional details. Upgrade servers by backing up first and applying migrations through 0028_robot_simulation.sql.
+Sign in and choose “Offer my space for parcels” at signup or open /share. Apply for one space per account, with daily hours and box capacity. Keep addresses and phone numbers out of the public name and area. A separate manager approves server applications. The PC trial allows self-approval and saves these changes, so use fictional details. Upgrade servers by backing up first and applying migrations through 0029_trip_locations.sql.
 
 Orders reserve space immediately. Pausing bookings preserves existing orders. Scan each box after driver pickup. Confirm handover only when all boxes have physically left. A manager can record a missed confirmation with a reason. Host fees are not paid automatically.
 

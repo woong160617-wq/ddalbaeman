@@ -17,23 +17,26 @@ export function newCustomsInput(
   order: Order,
   packing: PackingDocument,
 ): CustomsInput {
+  const trade = packing.trade;
   return {
-    invoiceNo: order.reference,
-    invoiceDate: billingToday(),
+    invoiceNo: trade ? trade.invoiceNo : order.reference,
+    invoiceDate: trade ? trade.invoiceDate : billingToday(),
     kind: 'commercial',
-    currency: order.currency,
+    currency: trade?.currency ?? order.currency,
     exportReason: '',
-    incoterm: '',
-    incotermPlace: '',
+    incoterm: trade?.incoterm || '',
+    incotermPlace: trade?.place || '',
     paymentTerms: '',
     shipper: {
       ...blankParty(),
+      country: trade?.from || '',
       name: order.merchantName,
       address: order.pickupAddress,
       phone: order.pickupPhone,
     },
     consignee: {
       ...blankParty(),
+      country: trade?.to || '',
       name: order.customerName,
       address: order.customerAddress,
       phone: order.customerPhone,
@@ -47,7 +50,7 @@ export function newCustomsInput(
     note: '',
     values: packing.items.map((i) => ({
       line: i.line,
-      unitValue: '',
+      unitValue: trade?.prices[i.line - 1] || '',
       origin: i.origin,
       hsCode: i.hsCode,
     })),
@@ -88,7 +91,19 @@ export function customsInput(
   );
   const values: CustomsValue[] = d.values.map((x) => {
     const v = record(x);
+    const pair: Pick<CustomsValue, 'exportCode' | 'importCode'> = {};
+    for (const k of ['exportCode', 'importCode'] as const) {
+      if (v[k]) {
+        const code = text(v[k], 'HS', 10);
+        ensure(
+          /^(?:\d{6}|\d{8}|\d{10})$/.test(code),
+          'HS 코드 형식을 확인하세요.',
+        );
+        pair[k] = code;
+      }
+    }
     return {
+      ...pair,
       line: number(v.line, '패킹 품목번호', 1, 500, true),
       unitValue: text(v.unitValue || '', '품목 단가', 30, false),
       origin: text(v.origin || '', '원산지', 2, false).toUpperCase(),

@@ -308,3 +308,22 @@ export const robotEvents = sqliteTable(
   },
   (t) => [index('idx_robot_history').on(t.runId, t.at)],
 );
+
+// Only the last fix for an explicitly opted-in trip. Never append a route history.
+export const tripLocations = sqliteTable(
+  'trip_locations',
+  {
+    orderId: text()
+      .primaryKey()
+      .references(() => orders.id),
+    actorId: text().notNull(),
+    driverId: text().notNull(),
+    session: text().notNull(),
+    expires: integer().notNull(),
+    measured: integer().notNull(),
+    lat: real(),
+    lon: real(),
+    accuracy: integer(),
+  },
+  (t) => [index('idx_trip_expiry').on(t.expires)],
+);

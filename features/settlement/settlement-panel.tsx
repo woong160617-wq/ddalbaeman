@@ -12,6 +12,8 @@ import { formatMoney, currencyOptions, type Currency } from '@/domain/money';
 import { statusLabels } from '@/domain/orders';
 import type { Status } from '@/domain/types';
 import { post, message } from '@/lib/api';
+import { TaxReview } from './tax';
+import { financialAccess } from '@/domain/staff';
 import { exportSettlement } from './export';
 import { SettlementFlightFilter } from './flight-filter';
 import { CreditDueHint } from '@/features/credit/due-hint';
@@ -154,6 +156,17 @@ export function SettlementPanel({
         </button>
       </div>
       <Feedback error={error || loadError} />
+      {role === 'admin' &&
+        workspace.member.role === 'admin' &&
+        financialAccess(workspace.member) &&
+        direction === 'receivable' && (
+          <TaxReview
+            key={period + resolvedPartner + currency}
+            period={period}
+            partnerId={resolvedPartner}
+            currency={currency}
+          />
+        )}
       {!resolvedPartner && (
         <p className="help-text">{tr('정산할 거래처를 선택하세요.')}</p>
       )}

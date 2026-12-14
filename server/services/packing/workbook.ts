@@ -8,6 +8,14 @@ import {
 } from '@/domain/packing/columns';
 import { validatePacking } from '@/domain/packing/validation';
 import { ensure, AppError } from '@/domain/validation';
+import {
+  vendorVersion,
+  vendorItems,
+  vendorBoxes,
+  vendorMeta,
+  readTrade,
+  laneOf,
+} from '@/domain/customs/trade';
 import { guardXlsx } from './xlsx-guard';
 export const xlsxMime =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -38,25 +46,35 @@ export function writeWorkbook(wb: XLSX.WorkBook): Uint8Array {
 export function templateWorkbook(
   order: Order,
   document: PackingDocument | null,
+  lane = laneOf(document),
 ) {
+  lane ||= laneOf(document);
+  const intl = !!lane && lane !== 'local';
   const wb = XLSX.utils.book_new();
-  sheet(
+  const info = sheet(
     wb,
     packingSheets.meta,
     [
       ['항목 / Field', '내용 / Value'],
-      ['양식버전', packingVersion],
+      ['양식버전', lane ? vendorVersion : packingVersion],
       ['오더ID', order.id],
       ['운송장번호', order.reference],
       ['업체 / Shipper', order.merchantName],
-      ['수취인 / Consignee', order.customerName],
-      ['수취인 전화 / Phone', order.customerPhone],
-      ['배송지 / Address', order.customerAddress],
+      ...(lane
+        ? vendorMeta(lane, document)
+        : [
+            ['수취인 / Consignee', order.customerName],
+            ['수취인 전화 / Phone', order.customerPhone],
+            ['배송지 / Address', order.customerAddress],
+          ]),
       ['접수 박스 / Cartons', order.boxes],
       ['접수 중량 kg / Weight', order.weight],
     ],
-    [28, 70],
+    [48, 74],
   );
+  if (lane)
+    for (const key of ['B7', 'B8', 'B9', 'B10', 'B11', 'B12', 'B13'])
+      if (info[key]) info[key].z = '@';
   const boxes = document
     ? document.boxes.map((b) => [
         b.parcel,
@@ -86,6 +104,7 @@ export function templateWorkbook(
         i.material,
         i.brand,
         i.remark,
+        ...(intl ? [document.trade?.prices[i.line - 1] || ''] : []),
       ])
     : Array.from({ length: order.boxes }, (_, i) => [
         i + 1,
@@ -102,15 +121,15 @@ export function templateWorkbook(
   const bs = sheet(
     wb,
     packingSheets.boxes,
-    [boxColumns, ...boxes],
+    [lane ? vendorBoxes : boxColumns, ...boxes],
     [20, 24, 24, 24, 24, 24],
     true,
   );
   const it = sheet(
     wb,
     packingSheets.items,
-    [itemColumns, ...items],
-    [20, 24, 40, 20, 16, 20, 22, 24, 24, 40],
+    [lane ? vendorItems(intl) : itemColumns, ...items],
+    [25, 25, 40, 25, 23, 30, 29, 34, 24, 40, ...(intl ? [38] : [])],
     true,
   );
   for (let r = 1; r <= boxes.length; r++)
@@ -119,7 +138,7 @@ export function templateWorkbook(
       if (bs[key]) bs[key].z = c < 3 ? '0.000' : '0.0';
     }
   for (let r = 1; r <= Math.max(501, items.length + 1); r++)
-    for (const c of [1, 5, 6]) {
+    for (const c of [1, 5, 6, ...(intl ? [10] : [])]) {
       const key = XLSX.utils.encode_cell({ r, c });
       it[key] ??= { t: 's', v: '' };
       it[key].z = '@';
@@ -127,13 +146,38 @@ export function templateWorkbook(
   // Formatting blank template rows is allowed; the parser ignores truly empty data rows.
   it['!ref'] = XLSX.utils.encode_range({
     s: { r: 0, c: 0 },
-    e: { r: Math.max(501, items.length), c: 9 },
+    e: { r: Math.max(501, items.length), c: intl ? 10 : 9 },
   });
   sheet(
     wb,
     packingSheets.guide,
     [
       ['작성 항목', '입력 방법 / Instructions'],
+      ...(lane
+        ? [
+            ['구간 / Route / 线路', lane],
+            [
+              '1',
+              '기본정보 → 박스 → 품목 | Details → Boxes → Items | 基本信息 → 包装箱 → 商品',
+            ],
+            [
+              '2',
+              '수식 없이 값만 | Values only, no formulas | 只填数值，不填公式',
+            ],
+            ['3', '재질과 함량 | Material and composition | 材质与含量 (%)'],
+          ]
+        : []),
+      ...(intl
+        ? [
+            ['4', '물품 통화 / Currency / 商品币种    USD · CNY · KRW · VND'],
+            [
+              '5',
+              '상품 단가 / Price per unit, excluding freight / 不含运费的商品单价',
+            ],
+            ['6', '송장일 / Invoice date / 发票日期    YYYY-MM-DD'],
+            ['7', '국가 코드 / Origin / 原产国    CN · KR · US …'],
+          ]
+        : []),
       [
         '사용 순서',
         '박스와 품목 시트를 입력한 뒤 이 오더에 업로드하세요. Fill Cartons and Items, then upload to this order.',
@@ -269,9 +313,31 @@ export function parseWorkbook(
       ['항목 / Field', '내용 / Value'],
       30,
     ),
-    lookup = new Map(meta.map((row) => [String(row[0]), String(row[1])]));
+    lookup = new Map(
+      meta.map((row) => {
+        const cell = row[1] ?? '';
+        ensure(
+          typeof cell === 'string' || typeof cell === 'number',
+          '기본정보 시트를 확인하세요.',
+        );
+        return [String(row[0]), String(cell)];
+      }),
+    );
+  const vendor = lookup.get('양식버전') === vendorVersion;
+  const lane = vendor ? lookup.get('운송 구간 / Route / 线路') || '' : '';
   ensure(
-    lookup.get('양식버전') === packingVersion,
+    lookup.size === meta.length && (!vendor || !!lane),
+    '기본정보 시트를 확인하세요.',
+  );
+  if (vendor) {
+    vendorMeta(lane);
+    ensure(
+      wb.Sheets[packingSheets.guide].B2?.v === lane,
+      '운송 구간을 확인하세요.',
+    );
+  }
+  ensure(
+    vendor || lookup.get('양식버전') === packingVersion,
     '지원하는 전용 패킹 양식이 아닙니다. 새 양식을 내려받으세요.',
   );
   ensure(
@@ -279,9 +345,17 @@ export function parseWorkbook(
       lookup.get('운송장번호') === order.reference,
     '다른 오더의 패킹 양식입니다. 해당 운송장의 양식을 사용하세요.',
   );
-  return validatePacking(
-    order,
-    rows(wb, packingSheets.boxes, boxColumns, 300),
-    rows(wb, packingSheets.items, itemColumns, 500),
+  const lines = rows(
+    wb,
+    packingSheets.items,
+    vendor ? vendorItems(lane !== 'local') : itemColumns,
+    500,
   );
+  const doc = validatePacking(
+    order,
+    rows(wb, packingSheets.boxes, vendor ? vendorBoxes : boxColumns, 300),
+    lines,
+  );
+  if (vendor) readTrade(doc, lookup, lines, lane);
+  return doc;
 }

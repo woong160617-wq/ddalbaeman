@@ -37,6 +37,7 @@ export function staffRouteAllowed(m: Member, route: string) {
     ].includes(path)
   )
     return read;
+  if (path === '/api/trip-location') return read && p === 'dispatch';
   if (path === '/api/robots') return p === 'dispatch';
   if (path.startsWith('/api/approvals')) return true;
   if (path.startsWith('/api/integrations'))

@@ -13,6 +13,12 @@ Ddalbaeman helps senders, drivers and warehouses track each box from pickup to a
 - **One Windows PC** · Extract the separate Windows x64 trial ZIP and double-click `Start.cmd`. Choose **Start on this PC → Practice one order without saving**. Tap both sample boxes at pickup and again at the warehouse. [First steps and backups](docs/start.md#english)
 - **Shared server** · Give the [source ZIP](https://github.com/woong160617-wq/ddalbaeman/archive/refs/heads/main.zip) to your administrator to set up sign-in and storage. GitHub provides source code. The PC trial is distributed separately and keeps its data on that PC.
 
+## Field setup and international shipping
+
+[Scanners, scales, labels and optional GPS](docs/field-kit.md#english) · [Vendor templates, customs and tax reviews](docs/trade-workflow.md#english)
+
+Select domestic delivery or a route between China, Korea and the US. International drafts appear after the customer saves the dedicated workbook and the driver collects every box. Review limited HS suggestions and download invoice, packing and country worksheets together. Settlements support monthly customer invoices and selected filing periods, including standard quarters for California and New York. Official issuance, filing and payments are separate. Back up existing servers and apply pending migrations through 0029.
+
 ## What you can do
 
 - Drivers can choose one or two jobs per day at `/driver` and accept jobs manually. Check the fee with the dispatcher if no estimate is shown.

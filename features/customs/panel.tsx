@@ -17,6 +17,9 @@ interface Data {
     merchantName: string;
     customerName: string;
   };
+  intake: { lane: string; stamp: string; stale: number } | null;
+  boxes: number;
+  pickedCount: number;
   packingId: string;
   packing: PackingDocument | null;
   draft: CustomsDraft | null;
@@ -47,6 +50,21 @@ export function CustomsPanel({
           '작성 서류이며 세관·운송사에 제출된 상태가 아닙니다. HS·국가코드는 형식만 검사하며 품목 분류·원산지·가액·국가별 추가 요구는 제출 전에 확인하세요.',
         )}
       </p>
+      {data?.packing?.trade && (
+        <p className="trade-band">
+          {data.packing.trade.from} → {data.packing.trade.to} ·{' '}
+          {data.pickedCount}/{data.boxes} ·{' '}
+          {tr(
+            data.intake
+              ? data.intake.stale
+                ? '재검토 필요'
+                : '통관 초안'
+              : data.pickedCount === data.boxes
+                ? '처리 보류'
+                : '인수 대기',
+          )}
+        </p>
+      )}
       <Feedback error={error} />
       <button className="btn" onClick={onPacking}>
         {tr('원본 패킹 열기')}

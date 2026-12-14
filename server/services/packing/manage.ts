@@ -10,15 +10,17 @@ export async function packingTemplate(
   member: Member,
   orderId: string,
   fresh = false,
+  lane = '',
 ) {
   const order = await packingOrder(member, orderId),
-    current = fresh ? null : await currentPacking(orderId);
+    current = fresh || lane ? null : await currentPacking(orderId);
   return workbookResponse(
     templateWorkbook(
       order,
       current ? JSON.parse(current.documentJson) : null,
+      lane,
     ) as BodyInit,
-    `packing-${order.reference}.xlsx`,
+    `packing-${lane ? lane + '-' : ''}${order.reference}.xlsx`,
   );
 }
 export async function uploadPacking(

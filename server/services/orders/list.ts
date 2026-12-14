@@ -114,9 +114,10 @@ export async function orderSummary(member: Member, p: URLSearchParams) {
   const { filters, values } = scope(member, p),
     where = filters.length ? filters.join(' AND ') : '1=1';
   return first(
-    `SELECT count(*) total,coalesce(sum(CASE WHEN status<>'cancelled' THEN boxes ELSE 0 END),0) boxes,
+    `SELECT count(*) total,coalesce(sum(status='issue' OR (status NOT IN ('received','cancelled') AND deadline<?)),0) attention,coalesce(sum(CASE WHEN status<>'cancelled' THEN boxes ELSE 0 END),0) boxes,
     coalesce(sum(status='pending'),0) pending,coalesce(sum(status IN ('picked_up','arrived')),0) transit,coalesce(sum(status='received'),0) received
     FROM orders o WHERE ${where}`,
+    now(),
     ...values,
   );
 }

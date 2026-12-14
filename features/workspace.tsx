@@ -28,6 +28,7 @@ import { RobotBoard } from './robots/board';
 import { HardwareBoard } from './hardware/board';
 import { IntegrationsBoard } from './integrations/board';
 import { ExternalNoticeInbox } from './integrations/notice-inbox';
+import { TripLocations } from './mobile/trip-location';
 import { DriverHome } from './mobile/driver-home';
 import Link from 'next/link';
 import { DriverLimit } from './sharing/driver-limit';
@@ -346,6 +347,22 @@ export function WorkspaceApp({
           <DriverLimit key={partner.id} partner={partner} refresh={refresh} />
         )}
       <Feedback error={failure || error} />
+      {data.member.role === 'driver' && (
+        <TripLocations
+          key={data.member.id}
+          driver
+          revision={orders
+            .filter((o) => o.pickedCount > o.receivedCount)
+            .map((o) => o.id + '-' + o.pickedCount + '-' + o.receivedCount)
+            .join('|')}
+        />
+      )}
+      {role === 'admin' &&
+        data.member.role === 'admin' &&
+        (supervisor(data.member) || data.member.staffProfile === 'dispatch') &&
+        (visibleView === 'orders' || visibleView === 'dashboard') && (
+          <TripLocations driver={false} revision="" />
+        )}
       {visibleView === 'remeasurements' && role !== 'driver' && (
         <MeasurementBoard
           admin={role === 'admin'}

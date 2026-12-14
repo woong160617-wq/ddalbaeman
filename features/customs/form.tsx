@@ -33,7 +33,7 @@ export function CustomsForm({
   const { t: tr, locale } = useAppLocale(),
     stale = !!draft && draft.packingId !== packingId,
     [input, setInput] = useState<CustomsInput>(() =>
-      draft
+      draft && !(stale && packing.trade)
         ? {
             ...draft.input,
             values: stale ? defaults.values : draft.input.values,
@@ -86,7 +86,9 @@ export function CustomsForm({
         {stale && (
           <p className="feedback error">
             {tr(
-              '패킹이 변경되어 품목 가액을 비웠습니다. 현재 품목을 확인하고 초안을 다시 저장하세요.',
+              packing.trade
+                ? '패킹 변경 · 최신 단가와 코드를 다시 확인하세요.'
+                : '패킹이 변경되어 품목 가액을 비웠습니다. 현재 품목을 확인하고 초안을 다시 저장하세요.',
             )}
           </p>
         )}

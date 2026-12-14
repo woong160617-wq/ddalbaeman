@@ -22,6 +22,8 @@ export interface CustomsParty {
   taxId: string;
 }
 export interface CustomsValue {
+  exportCode?: string;
+  importCode?: string;
   line: number;
   unitValue: string;
   origin: string;

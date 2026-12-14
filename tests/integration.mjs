@@ -641,6 +641,7 @@ try {
   assertions += await testAbout({ mf });
   await testSharing({ request, db, base, join });
   await testRobots({ request, db, base });
+  await testTrade({ request, db, base, hub, mf, users, join });
   assertions += await testLanguagePages({ mf });
   for (const route of [
     '/',
@@ -672,6 +673,7 @@ try {
 } finally {
   await mf.dispose();
 }
+import { testTrade } from './trade.integration.mjs';
 import { testRobots } from './robots.integration.mjs';
 import { testSharing } from './sharing.integration.mjs';
 import { testTariffs } from './tariffs.integration.mjs';

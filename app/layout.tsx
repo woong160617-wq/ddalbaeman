@@ -24,6 +24,7 @@ import './styles/about.css';
 import './styles/start.css';
 import './styles/sharing.css';
 import './styles/robots.css';
+import './styles/trade.css';
 export const viewport = {
   width: 'device-width',
   initialScale: 1,

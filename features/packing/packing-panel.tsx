@@ -1,5 +1,6 @@
 'use client';
 import { useAppLocale } from '@/features/i18n/provider';
+import { lanes, laneOf } from '@/domain/customs/trade';
 import { useEffect, useState } from 'react';
 import type { Order } from '@/domain/types';
 import type {
@@ -28,6 +29,7 @@ export function PackingPanel({
   onUpdated: () => void;
 }) {
   const { t: tr, locale } = useAppLocale();
+  const [lane, setLane] = useState('local');
   const [file, setFile] = useState<File | null>(null),
     [preview, setPreview] = useState<Preview | null>(null),
     [busy, setBusy] = useState(false),
@@ -52,7 +54,7 @@ export function PackingPanel({
     setPreview(null);
     setReason('');
     setError('');
-    refresh();
+    void refresh();
   }
   async function check(upload: File) {
     setError('');
@@ -89,6 +91,39 @@ export function PackingPanel({
       <Feedback error={error || loadError} success={tr(success)} />
       {data && (
         <>
+          <div className="trade-band">
+            <Field label={tr('벤더용 양식 · 출발국 → 도착국')}>
+              <select value={lane} onChange={(e) => setLane(e.target.value)}>
+                <option value="local">{tr('국내 배송')}</option>
+                {lanes.map((l) => (
+                  <option key={l} value={l}>
+                    {l.replace('-', ' → ')}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <a
+              className="btn primary"
+              href={
+                '/api/orders/' + order.id + '/packing/template?lane=' + lane
+              }
+            >
+              {tr('벤더용 엑셀 받기')}
+            </a>
+            <p>
+              {tr(
+                '수취인 연락처와 주소를 제외합니다. 국제 배송은 패킹 저장과 전량 인수 후 통관 초안이 생성됩니다.',
+              )}
+            </p>
+            {data.document && (
+              <strong>
+                {tr('현재 패킹')} ·{' '}
+                {data.document.trade
+                  ? laneOf(data.document)
+                  : tr(data.document.localVendor ? '국내 배송' : '일반 패킹')}
+              </strong>
+            )}
+          </div>
           <div className="button-row">
             <a
               className="btn"
@@ -148,6 +183,27 @@ export function PackingPanel({
               </h4>
               {preview && (
                 <>
+                  <div className="notice warning">
+                    <strong>
+                      {preview.document.trade
+                        ? laneOf(preview.document) +
+                          ' · ' +
+                          preview.document.trade.currency
+                        : tr(
+                            preview.document.localVendor
+                              ? '국내 배송'
+                              : '일반 패킹',
+                          )}
+                    </strong>
+                    {preview.document.trade && (
+                      <p>
+                        {tr('송장번호')}{' '}
+                        {preview.document.trade.invoiceNo || '—'} · {tr('단가')}{' '}
+                        {preview.document.trade.prices.filter(Boolean).length}/
+                        {preview.document.items.length}
+                      </p>
+                    )}
+                  </div>
                   <PackingTotals totals={preview.totals} />
                   {preview.warnings.map((w) => (
                     <p key={w} className="packing-note">
@@ -179,6 +235,15 @@ export function PackingPanel({
                   }
                   onClick={async () => {
                     if (!file) return;
+                    if (
+                      data.document &&
+                      preview &&
+                      laneOf(data.document) !== laneOf(preview.document) &&
+                      !window.confirm(
+                        tr('배송 구간이 바뀝니다. 패킹을 교체할까요?'),
+                      )
+                    )
+                      return;
                     setBusy(true);
                     setError('');
                     try {
@@ -198,7 +263,7 @@ export function PackingPanel({
                       setSuccess(
                         '패킹을 저장했습니다. 관리자 취합에 반영됩니다.',
                       );
-                      refresh();
+                      void refresh();
                       onUpdated();
                     } catch (e) {
                       setError(message(e));

@@ -51,6 +51,11 @@ export function PackingTable({ document }: { document: PackingDocument }) {
                 <th>{tr('수량')}</th>
                 <th>{tr('원산지')}</th>
                 <th>{tr('HS코드')}</th>
+                {document.trade && (
+                  <th>
+                    {tr('단가')} · {document.trade.currency}
+                  </th>
+                )}
                 <th>{tr('재질 · 브랜드 · 비고')}</th>
               </tr>
             </thead>
@@ -67,6 +72,9 @@ export function PackingTable({ document }: { document: PackingDocument }) {
                   </td>
                   <td>{i.origin || '—'}</td>
                   <td>{i.hsCode || '—'}</td>
+                  {document.trade && (
+                    <td>{document.trade.prices[i.line - 1] || '—'}</td>
+                  )}
                   <td>
                     {[i.material, i.brand, i.remark]
                       .filter(Boolean)
