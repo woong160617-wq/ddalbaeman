@@ -545,17 +545,44 @@ export async function testRemeasurements({
       reason: '동시 취소',
     }),
   ]);
-  eq(outcomes.filter((r) => r.status === 200).length, 1);
-  eq(outcomes.filter((r) => r.status === 409).length, 1);
+  // Concurrent requests can also execute serially. If cancellation commits
+  // before review reads the invoice, approval correctly uses the unbilled path.
+  const [approval, cancellation] = outcomes.map((r) => r.status);
   const state = await info(raceId),
     originalInvoice = await request('merchant', `/api/billing/${raceInvoice}`);
   if (originalInvoice.invoice.status === 'void') {
+    eq(cancellation, 200);
     eq(state.adjustments.length, 0);
-    await review(raceId, race);
-    eq((await info(raceId)).adjustments.length, 0);
+    if (approval === 409) {
+      eq(state.reviews[0].status, 'pending');
+      await review(raceId, race);
+    } else {
+      eq(approval, 200);
+      eq(state.reviews[0].status, 'approved');
+    }
+    const approved = await info(raceId);
+    eq(approved.current.charge.amount, 990);
+    eq(approved.adjustments.length, 0);
   } else {
+    eq([approval, cancellation], [200, 409]);
+    eq(originalInvoice.invoice.status, 'issued');
+    eq(state.reviews[0].status, 'approved');
     eq(state.adjustments.length, 1);
     eq(state.adjustments[0].invoiceId, raceInvoice);
+    eq(state.adjustments[0].amount, -110);
+  }
+  {
+    const voidFirst = await make();
+    const proof = await evidence(voidFirst);
+    const invoice = await issue(voidFirst);
+    const pending = await proposal(voidFirst, 5, proof);
+    await request('admin', path(voidFirst), 'POST', pending);
+    await request('admin', `/api/billing/${invoice}`, 'PATCH', {reason:'승인 전 취소'});
+    await review(voidFirst, pending);
+    const unbilled = await info(voidFirst);
+    eq(unbilled.reviews[0].status, 'approved');
+    eq(unbilled.current.charge.amount, 990);
+    eq(unbilled.adjustments.length, 0);
   }
   return checks;
 }
