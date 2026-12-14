@@ -183,6 +183,13 @@
       "when": 1788686894301,
       "tag": "0025_woozy_magma",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1797211410037,
+      "tag": "0026_collection_places",
+      "breakpoints": true
     }
   ]
 }

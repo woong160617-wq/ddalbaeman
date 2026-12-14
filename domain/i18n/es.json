@@ -3531,5 +3531,17 @@
   "오더와 스캔 기록이 다릅니다. 새로고침 후 박스 번호를 확인하세요.": "El pedido y los escaneos no coinciden. Actualice y revise los números de caja.",
   "패킹의 박스 번호와 총중량을 확인하세요.": "Revise los números de caja y el peso bruto de la lista de empaque.",
   "패킹 중량 · 입고분 / 전체": "Peso según lista · recibido / total",
-  "접수 {0} 대비 패킹 차이 {1} · 운임 유지": "Pedido {0} · Diferencia de empaque {1} · Flete sin cambios"
+  "접수 {0} 대비 패킹 차이 {1} · 운임 유지": "Pedido {0} · Diferencia de empaque {1} · Flete sin cambios",
+  "집하지 유형": "Tipo de punto de recogida",
+  "집하지 유형을 확인하세요.": "Revise el tipo de punto de recogida.",
+  "일반 창고": "Almacén",
+  "공유 공간": "Espacio compartido",
+  "가정집": "Vivienda particular",
+  "공유 공간과 가정집의 주소·전화는 관리자와 운송 중인 담당 기사만 봅니다. 공개 이름에 상세 주소를 쓰지 마세요.": "Solo los administradores y conductores con un pedido activo ven la dirección y el teléfono de viviendas y espacios compartidos. No incluya direcciones en nombres públicos.",
+  "운영자 공개 이름": "Nombre público del operador",
+  "비공개 집하지": "Punto de recogida privado",
+  "30분 내 픽업 준비": "Listo en 30 min",
+  "1시간 내 픽업 준비": "Listo en 1 hora",
+  "오더 목록": "Lista de pedidos",
+  "다른 준비 시간을 선택하세요.": "Elija otro horario de recogida."
 }

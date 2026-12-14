@@ -48,6 +48,7 @@ export const members = sqliteTable(
   ],
 );
 export const hubs = sqliteTable('hubs', {
+  kind: text().notNull().default('warehouse'),
   id: text().primaryKey(),
   name: text().notNull(),
   company: text().notNull(),

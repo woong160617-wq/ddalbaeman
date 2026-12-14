@@ -30,6 +30,7 @@ export interface Partner {
   active: number;
 }
 export interface Hub {
+  kind?: 'warehouse' | 'space' | 'home';
   id: string;
   name: string;
   company: string;

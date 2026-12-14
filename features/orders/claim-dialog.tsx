@@ -52,7 +52,7 @@ export function ClaimDialog({
           <dt>{tr('출고 업체')}</dt>
           <dd>{order.merchantName}</dd>
           <dt>{tr('픽업 지역')}</dt>
-          <dd>{order.pickupAddress}</dd>
+          <dd>{order.pickupAddress || tr('배차 후 확인')}</dd>
           <dt>{tr('입고지')}</dt>
           <dd>{hub?.name}</dd>
           <dt>{tr('물량')}</dt>

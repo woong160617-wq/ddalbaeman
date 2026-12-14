@@ -1,4 +1,5 @@
 import { all, first } from '../db';
+import { presentOrders } from './orders/list';
 import { attachFlights } from './flights/bookings';
 import type {
   Member,
@@ -12,6 +13,9 @@ export async function workspace(
   member: Member,
   compact = false,
 ): Promise<Workspace> {
+  // Apply priority before LIMIT so completed history cannot crowd out today's work.
+  const activeFirst = `CASE WHEN status IN ('received','cancelled') THEN 1 ELSE 0 END,
+    CASE WHEN status NOT IN ('received','cancelled') THEN deadline END, createdAt DESC, id DESC`;
   const [hubs, partners, customers, orders, members] = await Promise.all([
     all<Hub>('SELECT * FROM hubs ORDER BY active DESC, name'),
     member.role === 'admin'
@@ -35,41 +39,50 @@ export async function workspace(
           ),
     member.role === 'admin'
       ? all<Order>(
-          `SELECT * FROM orders ORDER BY ${compact ? "CASE WHEN status IN ('received','cancelled') THEN 1 ELSE 0 END,deadline" : 'createdAt DESC'} LIMIT ${compact ? 100 : 1000}`,
+          `SELECT * FROM orders ORDER BY ${compact ? activeFirst : 'createdAt DESC'} LIMIT ${compact ? 100 : 1000}`,
         )
       : member.role === 'merchant'
         ? all<Order>(
-            `SELECT * FROM orders WHERE merchantId=? ORDER BY ${compact ? "CASE WHEN status IN ('received','cancelled') THEN 1 ELSE 0 END,deadline" : 'createdAt DESC'} LIMIT ${compact ? 100 : 1000}`,
+            `SELECT * FROM orders WHERE merchantId=? ORDER BY ${compact ? activeFirst : 'createdAt DESC'} LIMIT ${compact ? 100 : 1000}`,
             member.partnerId,
           )
         : all<Order>(
-            `SELECT * FROM orders WHERE driverId=? OR (status='pending' AND hubId=(SELECT hubId FROM partners WHERE id=?)) ORDER BY deadline LIMIT ${compact ? 100 : 1000}`,
+            `SELECT * FROM orders WHERE driverId=? OR (status='pending' AND hubId=(SELECT hubId FROM partners WHERE id=?) AND deadline>?)
+            ORDER BY CASE WHEN status IN ('received','cancelled') THEN 2 WHEN status='pending' THEN 1 ELSE 0 END,
+            CASE WHEN status NOT IN ('received','cancelled') THEN deadline END, createdAt DESC, id DESC
+            LIMIT ${compact ? 100 : 1000}`,
             member.partnerId,
             member.partnerId,
+            new Date().toISOString(),
           ),
     member.role === 'admin'
       ? all<Member>('SELECT * FROM members ORDER BY role,name')
       : Promise.resolve([]),
   ]);
-  // Unclaimed offers expose cargo and destination, but never customer contact or QR secrets.
-  const visible = orders.map((o) =>
-    member.role === 'driver' && o.driverId !== member.partnerId
-      ? {
-          ...o,
-          customerName: '배차 후 확인',
-          customerPhone: '',
-          customerAddress: '',
-          pickupPhone: '',
-          qrToken: '',
-          notes: '',
-          issue: '',
-          pickupAddress: o.pickupAddress.split(' ').slice(0, 2).join(' '),
-        }
-      : o,
+  const visible = presentOrders(member, orders);
+  const privateStops = new Set(
+    orders
+      .filter(
+        (o) =>
+          member.role === 'driver' &&
+          member.partnerId &&
+          o.driverId === member.partnerId &&
+          ['assigned', 'picked_up', 'arrived', 'issue'].includes(o.status),
+      )
+      .map((o) => o.hubId),
   );
+  const visibleHubs = hubs.map((h) => {
+    if (
+      h.kind === 'warehouse' ||
+      member.role === 'admin' ||
+      privateStops.has(h.id)
+    )
+      return h;
+    return { ...h, kind: 'space' as const, address: '', phone: '' };
+  });
   return {
     member,
-    hubs,
+    hubs: visibleHubs,
     partners,
     customers,
     orders: await attachFlights(member, visible),

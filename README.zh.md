@@ -2,7 +2,7 @@
 
 **0.1.0-beta · 作者 박지웅 TENXTEN · Apache-2.0**
 
-[한국어](README.md) · [English](README.en.md) · [箱件交接指南](docs/handover.md) · [许可证](LICENSE) · [声明](NOTICE)
+[快速开始](docs/start.md) · [한국어](README.md) · [English](README.en.md) · [箱件交接指南](docs/handover.md) · [许可证](LICENSE) · [声明](NOTICE)
 
 货主可通过电脑或手机下单、管理收件人、上传装箱单和查看对账单。司机可接单、逐箱扫码揽收并记录签收。仓库可分批扫码入库，管理员可安排运输、核对货量和跟踪航班。
 

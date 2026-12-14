@@ -16,8 +16,10 @@ export async function saveHub(member: Member, data: Record<string, unknown>) {
     zone === 'Asia/Seoul' || zone === 'Asia/Shanghai',
     '시간대를 선택하세요.',
   );
+  const kind = data.kind ?? null;
+  ensure(kind === null || kind === 'warehouse' || kind === 'space' || kind === 'home', '집하지 유형을 확인하세요.');
   await statement(
-    'INSERT INTO hubs (id,name,company,address,phone,cutoff,timezone,active) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,company=excluded.company,address=excluded.address,phone=excluded.phone,cutoff=excluded.cutoff,timezone=excluded.timezone,active=excluded.active',
+    `INSERT INTO hubs (id,name,company,address,phone,cutoff,timezone,active,kind) VALUES (?,?,?,?,?,?,?,?,COALESCE(?,'warehouse')) ON CONFLICT(id) DO UPDATE SET kind=COALESCE(?,hubs.kind),name=excluded.name,company=excluded.company,address=excluded.address,phone=excluded.phone,cutoff=excluded.cutoff,timezone=excluded.timezone,active=excluded.active`,
     hubId,
     text(data.name, '입고지명', 100),
     text(data.company, '특송회사', 100),
@@ -26,6 +28,7 @@ export async function saveHub(member: Member, data: Record<string, unknown>) {
     cutoff,
     zone,
     data.active === false ? 0 : 1,
+    kind, kind,
   ).run();
   return { id: hubId };
 }

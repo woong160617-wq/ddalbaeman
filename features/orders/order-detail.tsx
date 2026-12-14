@@ -237,20 +237,26 @@ export function OrderDetail({
                     </dd>
                     <dt>{tr('입고 주소')}</dt>
                     <dd>
-                      {hub?.address}
-                      <a
-                        className="inline-link"
-                        target="_blank"
-                        rel="noreferrer"
-                        href={mapLink(hub?.address || '', hub?.timezone)}
-                      >
-                        <MapPin size={13} />
-                        {tr('지도 열기')}
-                      </a>
+                      {hub?.address || tr('비공개 집하지')}
+                      {hub?.address && (
+                        <a
+                          className="inline-link"
+                          target="_blank"
+                          rel="noreferrer"
+                          href={mapLink(hub?.address || '', hub?.timezone)}
+                        >
+                          <MapPin size={13} />
+                          {tr('지도 열기')}
+                        </a>
+                      )}
                     </dd>
                     <dt>{tr('입고지 연락처')}</dt>
                     <dd>
-                      <a href={`tel:${hub?.phone}`}>{hub?.phone}</a>
+                      {hub?.phone ? (
+                        <a href={`tel:${hub.phone}`}>{hub.phone}</a>
+                      ) : (
+                        '—'
+                      )}
                     </dd>
                     <dt>{tr('픽업 준비')}</dt>
                     <dd>{formatTime(order.pickupAt, hub?.timezone, locale)}</dd>

@@ -27,7 +27,8 @@ function scope(member: Member, p: URLSearchParams) {
 }
 export function presentOrders(member: Member, rows: Order[]) {
   return rows.map((o) =>
-    member.role === 'driver' && o.driverId !== member.partnerId
+    member.role === 'driver' &&
+    (!member.partnerId || o.driverId !== member.partnerId)
       ? {
           ...o,
           customerName: '배차 후 확인',
@@ -37,7 +38,7 @@ export function presentOrders(member: Member, rows: Order[]) {
           qrToken: '',
           notes: '',
           issue: '',
-          pickupAddress: o.pickupAddress.split(' ').slice(0, 2).join(' '),
+          pickupAddress: '',
         }
       : o,
   );

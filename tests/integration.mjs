@@ -98,6 +98,7 @@ try {
   const hub = (
     await request('admin', '/api/directory/hubs', 'POST', {
       name: '시험 인천센터',
+      kind: 'home',
       company: '시험 특송',
       address: '인천 시험 주소',
       phone: '010-0000-0000',
@@ -204,6 +205,15 @@ try {
   const offered = (await request('driver', '/api/workspace')).orders.find(
     (o) => o.id === orderId,
   );
+  const stop = async (who) =>
+    (await request(who, '/api/workspace?compact=1')).hubs.find(
+      (h) => h.id === hub,
+    );
+  assert.equal((await stop('admin')).kind, 'home');
+  assert.equal((await stop('merchant')).address, '');
+  assert.equal((await stop('driver')).phone, '');
+  assert.equal(offered.pickupAddress, '');
+  assertions += 4;
   assert.equal(offered.qrToken, '');
   assert.equal(offered.customerPhone, '');
   assert.equal(offered.pickupPhone, '');
@@ -231,6 +241,9 @@ try {
   assertions++;
   const winner = race.find((x) => x.status === 200).who;
   const loser = race.find((x) => x.status === 409).who;
+  assert.equal((await stop(winner)).address, '인천 시험 주소');
+  assert.equal((await stop(loser)).address, '');
+  assertions += 2;
   const detail = await request(winner, `/api/orders/${orderId}`),
     token = detail.order.qrToken;
   await request(loser, `/api/orders/${orderId}`, 'GET', undefined, 403);
@@ -381,6 +394,8 @@ try {
     hubId: hub,
   });
   const complete = await request('merchant', `/api/orders/${orderId}`);
+  assert.equal((await stop(winner)).address, '');
+  assertions++;
   assert.equal(complete.order.status, 'received');
   assert.equal(complete.order.receivedCount, 2);
   assert.equal(complete.order.pickedCount, 2);

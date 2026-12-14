@@ -47,7 +47,14 @@ export function HubManager({
                 {h.active ? tr('운영 중') : tr('사용 중지')}
               </span>
             </div>
-            <small className="eyebrow">{h.company}</small>
+            <small className="eyebrow">
+              {h.company} ·{' '}
+              {h.kind === 'home'
+                ? tr('가정집')
+                : h.kind === 'space'
+                  ? tr('공유 공간')
+                  : tr('일반 창고')}
+            </small>
             <h2>{h.name}</h2>
             <p>
               <MapPin size={15} />
@@ -122,6 +129,7 @@ function HubForm({
   const [form, setForm] = useState({
       name: hub?.name || '',
       company: hub?.company || '',
+      kind: hub?.kind || 'warehouse',
       address: hub?.address || '',
       phone: hub?.phone || '',
       cutoff: hub?.cutoff || '22:00',
@@ -165,7 +173,7 @@ function HubForm({
           <div className="form-grid">
             {[
               ['name', tr('입고지명')],
-              ['company', tr('특송회사')],
+              ['company', tr('운영자 공개 이름')],
               ['address', tr('입고 주소')],
               ['phone', tr('담당 연락처')],
             ].map(([key, label]) => (
@@ -178,6 +186,25 @@ function HubForm({
                 />
               </Field>
             ))}
+            <Field label={tr('집하지 유형')}>
+              <Choice
+                value={form.kind}
+                label={tr('집하지 유형')}
+                onChange={(kind) =>
+                  setForm({ ...form, kind: kind as NonNullable<Hub['kind']> })
+                }
+                items={[
+                  { value: 'warehouse', label: tr('일반 창고') },
+                  { value: 'space', label: tr('공유 공간') },
+                  { value: 'home', label: tr('가정집') },
+                ]}
+              />
+            </Field>
+            <p className="help-text">
+              {tr(
+                '공유 공간과 가정집의 주소·전화는 관리자와 운송 중인 담당 기사만 봅니다. 공개 이름에 상세 주소를 쓰지 마세요.',
+              )}
+            </p>
             <Field label={tr('기본 마감시간 *')}>
               <input
                 required

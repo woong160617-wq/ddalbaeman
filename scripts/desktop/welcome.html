@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>딸배맨 · Ddalbaeman</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f6f8;color:#172f43;font:16px/1.65 system-ui,sans-serif;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+main{margin:auto;max-width:960px;padding:clamp(18px,5vw,56px)}header,section{display:flex;gap:16px;flex-wrap:wrap}header{align-items:center;justify-content:space-between}select,a{font:inherit;padding:10px 16px;border-radius:10px;border:1px solid #d0dbe5;background:white;color:inherit}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;line-height:1.25;margin:40px 0 14px}
+article{background:white;flex:1 1 310px;border:1px solid #dae3ea;border-radius:19px;padding:clamp(18px,3vw,30px);display:flex;flex-direction:column;gap:14px}article:first-child{border-top:5px solid #007467}article:last-child{border-top:5px solid #344e69}h2,p{margin:0}p{color:#42586a}section{margin:26px 0}a{display:block;text-align:center;font-weight:650;text-decoration:none;margin-top:auto;background:#263f59;color:white;border:0}article:first-child a{background:#007467}a:hover{filter:brightness(1.1)}small{display:block;color:#466075;font-size:14px}strong{letter-spacing:.12em}footer{padding:16px 0}summary{cursor:pointer;font-weight:650}details p{margin:10px 0}
+</style></head>
+<body><main><header><strong>DDALBAEMAN</strong><select aria-label="Language" id="language"><option value="ko">한국어</option><option value="zh">简体中文</option><option value="en">English</option></select></header>
+<h1></h1><p></p><section><article><h2></h2><p></p><small></small><a href="/"></a></article><article><h2></h2><p></p><small></small><a href="https://github.com/woong160617-wq/ddalbaeman/archive/refs/heads/main.zip" referrerpolicy="no-referrer"></a></article></section>
+<footer><details><summary></summary><p></p></details></footer></main>
+<script>
+const copy={
+ko:['어디에서 사용하시나요?','처음이라면 내 PC에서 가상 주문 한 건으로 시작해 보세요.','1. 내 PC 한 대에서','인터넷에 올리지 않고 이 컴퓨터에서 혼자 체험합니다. 실행 창을 닫으면 멈춥니다.','이 Windows 계정 사용자가 관리자입니다. 공용 PC에서는 실제 고객 정보를 넣지 마세요.','내 PC에서 시작','2. 외부 서버에서 함께','기사와 화주가 각자 로그인하려면 서버 관리자에게 설치 자료를 전달하세요.','서버용 소스입니다. 로그인 연결과 저장소 설정이 필요합니다. 내 PC의 주문은 전송되지 않습니다.','서버용 소스 받기','내 자료는 어디에 있나요?','Windows에서 Win + R을 누르고 %LOCALAPPDATA%\\Ddalbaeman 을 입력하세요. data에 주문과 첨부파일이 있습니다. 앱을 종료한 뒤 Backup.cmd를 실행하면 backups에 날짜별 복사본이 생깁니다. 다른 디스크에도 보관하세요.'],
+zh:['您想在哪里使用？','首次使用时，建议先在本机用一笔模拟订单试用。','1. 在本机试用','仅在本机单人使用，无需上传。关闭运行窗口即可停止。','此 Windows 账户为管理员。请勿在公用电脑上录入真实客户资料。','在本机开始','2. 在外部服务器上协作','若司机和货主需要分别登录，请将安装资料交给服务器管理员。','此为服务器源码，需配置身份验证和存储。本机订单不会上传。','下载服务器源码','数据存在哪里？','按 Win + R，输入 %LOCALAPPDATA%\\Ddalbaeman。订单和附件在 data 中。关闭程序后运行 Backup.cmd，按日期备份到 backups。请另存一份至其他磁盘。'],
+en:['Where will you use it?','New here? Try one sample order on this PC first.','1. On this PC','Try it on one computer without uploading orders. Close the launcher window to stop.','This Windows account has admin access. Keep real customer records off shared PCs.','Start on this PC','2. On a shared server','For separate driver and merchant accounts, send the setup files to your server administrator.','Server source only. Sign-in and storage need configuration. Local orders stay on this PC.','Download server source','Where are my records?','Press Win + R and enter %LOCALAPPDATA%\\Ddalbaeman. Orders and files are in data. Close the app and run Backup.cmd to create a dated copy in backups. Keep another copy on a separate drive.']};
+const choice=document.querySelector('select');
+function update(lang){choice.value=lang;document.documentElement.lang=lang;document.querySelectorAll('h1,p,h2,small,a,summary').forEach((el,i)=>el.textContent=copy[lang][i]);document.cookie='ddalbae-locale='+lang+'; Path=/; SameSite=Strict'}
+choice.onchange=()=>update(choice.value);
+const prior=document.cookie.match(/(?:^|; )ddalbae-locale=(ko|en|zh)(?:;|$)/);
+const lang=navigator.language.slice(0,2);update(prior?.[1]||(Object.hasOwn(copy,lang)?lang:'en'));
+</script></body></html>

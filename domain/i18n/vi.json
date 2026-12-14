@@ -3531,5 +3531,17 @@
   "오더와 스캔 기록이 다릅니다. 새로고침 후 박스 번호를 확인하세요.": "Đơn và bản ghi quét không khớp. Hãy làm mới và kiểm tra số kiện.",
   "패킹의 박스 번호와 총중량을 확인하세요.": "Kiểm tra số kiện và trọng lượng cả bì trên phiếu đóng gói.",
   "패킹 중량 · 입고분 / 전체": "Theo phiếu đóng gói · đã nhập / tổng",
-  "접수 {0} 대비 패킹 차이 {1} · 운임 유지": "Đã đăng ký {0} · Chênh lệch đóng gói {1} · Cước không đổi"
+  "접수 {0} 대비 패킹 차이 {1} · 운임 유지": "Đã đăng ký {0} · Chênh lệch đóng gói {1} · Cước không đổi",
+  "집하지 유형": "Loại điểm gom hàng",
+  "집하지 유형을 확인하세요.": "Kiểm tra loại điểm gom hàng.",
+  "일반 창고": "Kho hàng",
+  "공유 공간": "Không gian chung",
+  "가정집": "Nhà riêng",
+  "공유 공간과 가정집의 주소·전화는 관리자와 운송 중인 담당 기사만 봅니다. 공개 이름에 상세 주소를 쓰지 마세요.": "Chỉ quản trị viên và tài xế đang giao hàng thấy địa chỉ và số điện thoại nhà riêng hoặc nơi dùng chung. Không ghi địa chỉ vào tên công khai.",
+  "운영자 공개 이름": "Tên công khai của đơn vị vận hành",
+  "비공개 집하지": "Điểm gom hàng riêng",
+  "30분 내 픽업 준비": "Sẵn sàng trong 30 phút",
+  "1시간 내 픽업 준비": "Sẵn sàng trong 1 giờ",
+  "오더 목록": "Danh sách đơn",
+  "다른 준비 시간을 선택하세요.": "Chọn thời gian lấy hàng khác."
 }

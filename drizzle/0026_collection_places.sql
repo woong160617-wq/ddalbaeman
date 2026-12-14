@@ -1,0 +1,1 @@
+ALTER TABLE `hubs` ADD `kind` text DEFAULT 'warehouse' NOT NULL;

@@ -24,6 +24,8 @@ export function DriverHome({
   onNavigate: (v: string) => void;
 }) {
   const { t: tr, locale } = useAppLocale();
+  const [windowMinutes, setWindowMinutes] = useState(0);
+  const [showOffers, setShowOffers] = useState(false);
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setClock(Date.now()), 30000);
@@ -44,6 +46,14 @@ export function DriverHome({
         !['cancelled', 'departed'].includes(o.flight?.status || ''),
     )
     .sort((a, b) => a.deadline.localeCompare(b.deadline));
+  const choosing = showOffers || !active.length;
+  const tasks = choosing
+    ? offers.filter(
+        (o) =>
+          !windowMinutes ||
+          Date.parse(o.pickupAt) <= clock + windowMinutes * 60000,
+      )
+    : active;
   const hub = hubs.find((h) => h.id === partner?.hubId);
   return (
     <section className="driver-home">
@@ -52,11 +62,11 @@ export function DriverHome({
         <h1>{tr('오늘의 운송')}</h1>
       </div>
       <div className="driver-quick-stats">
-        <button onClick={() => onNavigate('orders')}>
+        <button onClick={() => setShowOffers(false)}>
           <strong>{active.length}</strong>
           {tr('진행 중')}
         </button>
-        <button onClick={() => onNavigate('orders')}>
+        <button onClick={() => setShowOffers(true)}>
           <strong>{offers.length}</strong>
           {tr('배차 가능')}
         </button>
@@ -80,24 +90,44 @@ export function DriverHome({
             <MapPin size={18} />
             {hub.name}
           </strong>
-          <p>{hub.address}</p>
-          <div>
-            <a
-              href={mapLink(hub.address, hub.timezone)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {tr('입고지 길찾기')}
-            </a>
-            <a href={`tel:${hub.phone}`}>
-              <Phone size={15} />
-              {tr('창고 전화')}
-            </a>
-          </div>
+          <p>{hub.address || tr('배차 후 확인')}</p>
+          {hub.address && (
+            <div>
+              <a
+                href={mapLink(hub.address, hub.timezone)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {tr('입고지 길찾기')}
+              </a>
+              <a href={`tel:${hub.phone}`}>
+                <Phone size={15} />
+                {tr('창고 전화')}
+              </a>
+            </div>
+          )}
         </div>
       )}
-      <h2>{active.length ? tr('진행 중인 운송') : tr('배차 가능한 오더')}</h2>
-      {(active.length ? active : offers).slice(0, 8).map((o) => (
+      <h2>{choosing ? tr('배차 가능한 오더') : tr('진행 중인 운송')}</h2>
+      {choosing && (
+        <div className="button-row wrap">
+          {[
+            [0, tr('전체')],
+            [30, tr('30분 내 픽업 준비')],
+            [60, tr('1시간 내 픽업 준비')],
+          ].map(([n, label]) => (
+            <button
+              key={n}
+              className={windowMinutes === n ? 'btn primary' : 'btn'}
+              aria-pressed={windowMinutes === n}
+              onClick={() => setWindowMinutes(Number(n))}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      {tasks.slice(0, 8).map((o) => (
         <article className="driver-task-card" key={o.id}>
           <header>
             <strong>{o.merchantName}</strong>
@@ -126,6 +156,12 @@ export function DriverHome({
                 </span>
               )}
             </div>
+          )}
+          {choosing && (
+            <p>
+              {tr('픽업 준비')} ·{' '}
+              {formatTime(o.pickupAt, hub?.timezone, locale)}
+            </p>
           )}
           <div className="driver-deadline">
             <b>{tr(deadlineLabel(o.deadline))}</b>
@@ -176,10 +212,17 @@ export function DriverHome({
           )}
         </article>
       ))}
-      {!active.length && !offers.length && (
+      <button className="btn" onClick={() => onNavigate('orders')}>
+        {tr('오더 목록')}
+      </button>
+      {!tasks.length && (
         <Empty
           title={tr('현재 처리할 오더가 없습니다')}
-          description={tr('운행 상태와 지정 입고지를 확인하세요.')}
+          description={
+            choosing && windowMinutes
+              ? tr('다른 준비 시간을 선택하세요.')
+              : tr('운행 상태와 지정 입고지를 확인하세요.')
+          }
         />
       )}
     </section>
