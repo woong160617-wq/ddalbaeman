@@ -1,0 +1,170 @@
+.share-page {
+  width: min(920px, 100%);
+  margin: auto;
+  color: #193b48;
+  padding: clamp(14px, 3vw, 34px);
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.share-page h1,
+.share-row > a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.share-page h1 {
+  font-size: clamp(22px, 4vw, 31px);
+  font-weight: 750;
+  margin: 22px 0;
+}
+.share-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.share-card {
+  background: white;
+  border: 1px solid #d6e4e5;
+  border-radius: 16px;
+  padding: clamp(16px, 3vw, 25px);
+  margin: 16px 0;
+  color: #193b48;
+  box-shadow: 0 4px 14px #17364809;
+  overflow-wrap: anywhere;
+}
+.share-card h2 {
+  font-weight: 750;
+  font-size: 19px;
+  line-height: 1.35;
+}
+.share-card h3,
+.share-card legend {
+  font-size: 16px;
+  font-weight: 650;
+}
+.share-card p {
+  color: #496275;
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 9px 0;
+}
+.share-review {
+  border-top: 1px solid #dce7ea;
+  padding-top: 16px;
+  margin-top: 16px;
+}
+.share-card :is(strong, output) {
+  color: #046154;
+  font-weight: 700;
+}
+.space-capacity {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  margin: 20px 0;
+  gap: 8px;
+}
+.space-capacity b {
+  font-size: 24px;
+}
+.space-capacity progress {
+  grid-column: 1/-1;
+  width: 100%;
+  accent-color: #00695c;
+}
+.share-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 10px 0 20px;
+}
+.share-check input {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  accent-color: #00695c;
+}
+.share-form select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccd8de;
+  border-radius: 8px;
+  background: white;
+}
+.limit-options {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.limit-options button {
+  flex: 1 1 86px;
+  background: #f3f6f9;
+  border: 1px solid #d6e4e5;
+  border-radius: 10px;
+  color: #214357;
+  padding: 9px;
+  min-height: 46px;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.limit-options [aria-pressed='true'],
+.share-card .btn.primary {
+  background: #00695c;
+  color: white;
+  border-color: #00695c;
+}
+.share-card .btn,
+.share-page .btn,
+.btn.share-entry {
+  min-height: 44px;
+  white-space: normal;
+  text-align: center;
+}
+.btn.share-entry {
+  color: #00695c;
+  border-color: #a6cdc7;
+}
+.share-card .btn.primary:hover,
+.limit-options [aria-pressed='true']:hover {
+  background: #005347;
+}
+.space-hint,
+.share-card p.space-hint {
+  background: #edf7f5;
+  color: #135349;
+  padding: 12px;
+  border-radius: 9px;
+  margin-bottom: 14px;
+  font-size: 15px;
+}
+.share-errors {
+  position: sticky;
+  top: 8px;
+  z-index: 4;
+}
+.share-card :is(button, input, select):focus-visible {
+  outline: 3px solid #2379ae;
+  outline-offset: 2px;
+}
+@media (max-width: 560px) {
+  .share-form .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .share-row .btn {
+    flex: 1 1 auto;
+  }
+  .share-page .scanner-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .driver-limit {
+    margin: 10px 0;
+  }
+  .limit-options button {
+    padding: 6px;
+    flex-basis: 70px;
+  }
+}

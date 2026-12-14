@@ -194,14 +194,17 @@ if (process.argv.includes('--restore')) {
       for (const url of [
         '/welcome',
         '/?practice=1',
+        '/share',
         '/',
         '/favicon.svg',
         '/api/workspace?compact=1',
+        '/api/sharing',
       ]) {
         const response = await fetch(origin + url, { headers });
         if (!response.ok) throw Error(url + ' ' + response.status);
         if (url === '/welcome' && !(await response.text()).includes('/?practice=1'))
           throw Error('Missing practice shortcut');
+        if (url === '/api/sharing' && !(await response.json()).manager) throw Error('No space manager');
         if (url.includes('workspace')) {
           const {member} = await response.json();
           if (member.role !== 'admin' || member.staffProfile !== 'owner' ||

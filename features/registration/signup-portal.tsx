@@ -44,6 +44,9 @@ export function SignupPortal({
           </p>
         </div>
       </div>
+      <Link href="/share" className="btn share-entry">
+        {tr('내 공간을 집하지로 제공하기')}
+      </Link>
       <Feedback error={failure || error} />
       {loading && <output>{tr('가입 상태를 확인하고 있습니다…')}</output>}
       {data?.member ? (

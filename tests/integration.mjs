@@ -73,7 +73,17 @@ async function request(
     ...(payload ? { body: payload } : {}),
   });
   const data = await r.json();
-  assert.equal(r.status, expected, `${method} ${url}: ${JSON.stringify(data)}`);
+  if (Array.isArray(expected))
+    assert.ok(
+      expected.includes(r.status),
+      method + ' ' + url + ' ' + r.status + ' ' + JSON.stringify(data),
+    );
+  else
+    assert.equal(
+      r.status,
+      expected,
+      `${method} ${url}: ${JSON.stringify(data)}`,
+    );
   assertions++;
   return data;
 }
@@ -626,6 +636,7 @@ try {
   assertions += await testHardware19({ request, mf, db, base, users });
   assertions += await testIntegrations20({ request, mf, db, base, hub, users });
   assertions += await testAbout({ mf });
+  await testSharing({ request, db, base, join });
   assertions += await testLanguagePages({ mf });
   for (const route of [
     '/',
@@ -633,6 +644,7 @@ try {
     '/merchant',
     '/driver',
     '/signup',
+    '/share',
     '/merchant/app',
     '/settlement/print',
     '/remeasurements/test/print',
@@ -656,6 +668,7 @@ try {
 } finally {
   await mf.dispose();
 }
+import { testSharing } from './sharing.integration.mjs';
 import { testTariffs } from './tariffs.integration.mjs';
 import { testLedger15 } from './ledger15.integration.mjs';
 import { testCustoms16 } from './customs16.integration.mjs';

@@ -1,3 +1,4 @@
+import {sharingError} from './sharing-error';
 import { AppError, ensure } from '@/domain/validation';
 import { recordMetric } from './services/ops/metrics';
 import { accessContext } from './access-context';
@@ -17,6 +18,7 @@ export async function respond(work: () => Promise<unknown>, route?: string) {
         },
       );
     } catch (e) {
+      e=sharingError(e)??e;
       if(String(e).includes('LEDGER_PERIOD_CLOSED')) e=new AppError('마감된 회계월은 변경할 수 없습니다. 열린 월에 조정 전표를 발행하세요.',409);
       if(String(e).includes('LEDGER_HISTORY_LOCKED')) e=new AppError('발행 이력은 수정하거나 삭제할 수 없습니다. 조정 전표를 발행하세요.',409);
       if(route?.includes('/api/ledger')&&String(e).includes('UNIQUE constraint')) e=new AppError('이미 처리한 전표·환율·마감 요청입니다. 새로고침하세요.',409);

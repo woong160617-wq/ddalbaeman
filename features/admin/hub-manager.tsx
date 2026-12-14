@@ -85,10 +85,14 @@ export function HubManager({
                 }
                 {tr('명')}
               </span>
-              <button className="btn small" onClick={() => setEditing(h)}>
-                <Pencil size={14} />
-                {tr('수정')}
-              </button>
+              {h.sharing ? (
+                <span>{tr('공유 집하지 관리')}</span>
+              ) : (
+                <button className="btn small" onClick={() => setEditing(h)}>
+                  <Pencil size={14} />
+                  {tr('수정')}
+                </button>
+              )}
             </div>
           </article>
         ))}

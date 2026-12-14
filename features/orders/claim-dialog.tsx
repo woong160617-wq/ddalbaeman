@@ -11,6 +11,7 @@ import { Field, Feedback } from '@/components/shared/controls';
 import { formatTime, localInput, toUtc } from '@/domain/orders';
 import { patch, message } from '@/lib/api';
 import type { Order, Hub } from '@/domain/types';
+import { arrivalStart } from '@/domain/sharing';
 import { formatMoney } from '@/domain/money';
 export function ClaimDialog({
   order,
@@ -26,14 +27,17 @@ export function ClaimDialog({
   onClaimed: (id: string) => void;
 }) {
   const { t: tr, locale } = useAppLocale();
-  const [eta, setEta] = useState(() =>
-      localInput(
+  const start = arrivalStart(hub, order.deadline);
+  const [eta, setEta] = useState(() => {
+      const guess = localInput(
         new Date(
           Math.max(Date.now() + 1800000, Date.parse(order.pickupAt) + 1800000),
         ).toISOString(),
         hub?.timezone,
-      ),
-    ),
+      );
+      const end = localInput(order.deadline, hub?.timezone);
+      return guess < start ? start : guess > end ? end : guess;
+    }),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false);
   return (
@@ -54,15 +58,27 @@ export function ClaimDialog({
           <dt>{tr('픽업 지역')}</dt>
           <dd>{order.pickupAddress || tr('배차 후 확인')}</dd>
           <dt>{tr('입고지')}</dt>
-          <dd>{hub?.name}</dd>
+          <dd>
+            {hub?.name}{' '}
+            {hub?.sharing && (
+              <span>
+                {' '}
+                · {hub.company} · {hub.sharing.opens}–{hub.sharing.closes}
+              </span>
+            )}
+          </dd>
           <dt>{tr('물량')}</dt>
           <dd>
             {order.boxes}
             {tr('박스 ·')}
             {order.weight}kg
           </dd>
-          <dt>{tr('운송비')}</dt>
-          <dd>{formatMoney(order.fee, order.currency, locale)}</dd>
+          <dt>{tr('예상 지급')}</dt>
+          <dd>
+            {order.flight?.driver
+              ? formatMoney(order.flight.driver.amount, order.currency, locale)
+              : tr('보수는 배차 전에 관리자와 확인하세요.')}
+          </dd>
           <dt>{tr('입고 마감')}</dt>
           <dd>{formatTime(order.deadline, hub?.timezone, locale)}</dd>
         </dl>
@@ -106,6 +122,8 @@ export function ClaimDialog({
             <input
               type="datetime-local"
               required
+              min={start || undefined}
+              max={localInput(order.deadline, hub?.timezone)}
               value={eta}
               onChange={(e) => setEta(e.target.value)}
             />

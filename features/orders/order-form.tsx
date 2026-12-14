@@ -28,6 +28,7 @@ import {
 import { Choice, Field, Feedback } from '@/components/shared/controls';
 import type { Workspace, Customer } from '@/domain/types';
 import { phone as validatePhone, text, ensure } from '@/domain/validation';
+import { spaceIssue } from '@/domain/sharing';
 import { localInput, toUtc } from '@/domain/orders';
 import { api, post, message } from '@/lib/api';
 import {
@@ -130,6 +131,7 @@ export function OrderForm({
     [createdId, setCreatedId] = useState(''),
     [requestId] = useState(() => crypto.randomUUID());
   const zone = data.hubs.find((h) => h.id === hubId)?.timezone || 'Asia/Seoul';
+  const space = data.hubs.find((h) => h.id === hubId)?.sharing;
   const selectedRate = flight?.rates.find((r) => r.currency === currency);
   const [measurements, setMeasurements] = useState<MeasurementDraft[]>([]);
   const quote = quoteOrder(selectedRate, weight, boxes, measurements);
@@ -211,7 +213,21 @@ export function OrderForm({
       text(pickupAddress, '픽업 주소', 400);
       validatePhone(pickupPhone);
       validateSchedule(deadline, pickupAt, zone);
-    } else text(items, '품목', 200);
+      const issue = spaceIssue(
+        data.hubs.find((h) => h.id === hubId),
+        deadline,
+        0,
+      );
+      ensure(!issue, issue);
+    } else {
+      text(items, '품목', 200);
+      const issue = spaceIssue(
+        data.hubs.find((h) => h.id === hubId),
+        deadline,
+        Number(boxes),
+      );
+      ensure(!issue, issue);
+    }
   }
   async function submit(event: React.SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -480,6 +496,14 @@ export function OrderForm({
                 <MapPin size={18} />
                 {tr('픽업과 입고')}
               </h3>
+              {space && (
+                <p className="space-hint">
+                  {tr('집하지 운영 시간')} {space.opens}–{space.closes} ·{' '}
+                  {space.accepting ? tr('남은 자리') : tr('예약 중지')}{' '}
+                  {space.accepting ? space.capacity - space.reserved : 0}{' '}
+                  {tr('박스')}
+                </p>
+              )}
               <div className="form-grid">
                 <Field label={tr('픽업 주소 *')}>
                   <input

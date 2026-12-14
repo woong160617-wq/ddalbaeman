@@ -26,10 +26,13 @@ export interface Partner {
   hubId: string | null;
   vehicle: string;
   capacity: number;
+  dailyLimit?: number;
+  todayJobs?: number;
   available: number;
   active: number;
 }
 export interface Hub {
+  sharing?: import('./sharing').SpaceInfo;
   kind?: 'warehouse' | 'space' | 'home';
   id: string;
   name: string;

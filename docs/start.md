@@ -18,9 +18,18 @@ Windows 64비트용 ZIP을 모두 풀고 Start.cmd를 두 번 누르세요. 브�
 
 ## 2. 외부 서버에서 함께 쓰기
 
-서버용 소스 ZIP은 서버 관리자에게 전달하세요. 내 PC의 주문은 들어 있지 않습니다. PC 버전을 인터넷에 노출하지 마세요. 서버 관리자는 아래 설치 문서에 따라 로그인과 저장소를 연결한 뒤 사용자에게 접속 주소를 안내합니다. 기존 서버는 백업 후 새 집하지 유형을 추가하는 0026을 포함해 미적용 마이그레이션을 적용하세요.
+서버용 소스 ZIP은 서버 관리자에게 전달하세요. 내 PC의 주문은 들어 있지 않습니다. PC 버전을 인터넷에 노출하지 마세요. 서버 관리자는 아래 설치 문서에 따라 로그인과 저장소를 연결한 뒤 사용자에게 접속 주소를 안내합니다. 기존 서버는 백업 후 공유 집하지와 기사 한도를 추가하는 0027_shared_spaces.sql까지 미적용 마이그레이션을 순서대로 적용하세요.
 
 [서버 관리자 안내](local-setup.md) · [박스 인계 예시](handover.md)
+
+## 3. 하루 한두 건 운송하거나 빈 공간 제공하기
+
+- 기사는 가입 승인 후 ‘기사용’ 첫 화면에서 ‘하루 1건’ 또는 ‘하루 2건’을 선택하고 ‘운행 중’으로 바꾸세요. 지정 입고지의 일감을 고를 수 있습니다. 부업 모드에서는 자동 배차가 꺼집니다. 직접 선택과 관리자 지정에 같은 한도가 적용됩니다. 입고지 현지 날짜를 기준으로 진행 중인 건과 오늘 배차받아 완료한 건을 셉니다. ‘일반 기사’로 바꿀 때까지 선택이 유지됩니다.
+- 공간을 제공하려면 로그인 후 가입 화면이나 대시보드에서 ‘내 공간을 집하지로 제공하기’를 누르세요. 공유 공간 또는 가정집을 선택해 보관할 수 있는 박스 수와 매일 운영할 시간을 입력하세요. 공개 이름과 동네는 다른 사람도 봅니다. 상세 주소와 연락처는 전용 칸에만 적으세요.
+- 관리자는 ‘공유 집하지 관리’에서 신청 내용을 확인합니다. 서버에서는 다른 관리자가 승인해야 합니다. PC 단독 시험판은 관리자가 직접 신청과 승인을 시험할 수 있습니다. 이 화면에서 한 작업은 실제로 저장됩니다. 가상의 주소와 연락처를 사용하세요.
+- 주문을 접수하면 마감일의 운영 시간을 확인하고 보관할 자리를 즉시 예약합니다. 예약을 중지해도 기존 주문은 남습니다. 인수 전 주문을 취소하면 자리가 돌아옵니다.
+- 공간 제공자는 ‘QR 스캔 · 입고’에서 기사가 인수한 박스만 한 개씩 확인합니다. 입고 후에도 자리를 사용합니다. 모두 내보내고 ‘반출 확인’을 누르세요. 누락된 경우 관리자가 실제 반출을 확인하고 사유를 기록합니다.
+- 접속 주소 뒤에 /share 를 붙여 내 공간을 다시 열 수 있습니다. 현재 계정당 한 곳을 운영할 수 있습니다. 공간 사용료 자동 지급은 지원하지 않습니다. 예상 지급액이 없는 기사 일감은 수락 전에 관리자와 보수를 확인하세요.
 
 ## 简体中文
 
@@ -28,6 +37,10 @@ Windows 64비트용 ZIP을 모두 풀고 Start.cmd를 두 번 누르세요. 브�
 2. 多人使用。请将服务器源码包交给管理员配置登录和存储。本机数据不会上传。请勿将单机版直接连接至公网。
 
 第一次使用请点击“练习一单，不保存订单”。司机取件时依次点击两个模拟箱子，再点“开始入库练习”并逐箱确认入库。在同一标签页可继续或重新练习，不会产生正式订单或费用。进入“正式业务”后，按提示注册收货点、发货方和司机，确认订单后再提交。需选择航班、连接秤或上传附件时，点击“展开完整表单”。可随时切换精简菜单和全部菜单。
+
+兼职司机可在司机首页选择每天 1 单或 2 单并切换为出车状态。此模式关闭自动派单，进行中的订单和今天接单并完成的订单都计入限额。未显示报酬时，请在接单前与管理员确认。
+
+登录后在注册页选择“提供我的场地作为集货点”或打开 /share。每个账户可申请一个闲置场地或住宅，填写每日营业时间和可存放箱数。公开名称和区域不能含详细地址或电话。管理员批准后即可预约。订单提交时占用容量，暂停预约不影响已有订单。仅对司机已取件的箱子逐箱扫码入库。全部实际出库后点击“确认出库”释放容量。漏确认时由管理员核实并填写原因。不自动发放场地费用。单机试用会保存此处的操作，请使用虚拟资料。服务器升级前先备份，并按顺序执行至 0027_shared_spaces.sql。
 
 关闭程序后，运行 Backup.cmd 备份。按 Win + R，输入 %LOCALAPPDATA%\Ddalbaeman。将 backups 另存至其他磁盘。恢复前先将原 data 文件夹改名保留，再运行 Restore.cmd。只有在 data 不存在时才会恢复最近一次完成的备份。
 
@@ -37,5 +50,11 @@ Windows 64비트용 ZIP을 모두 풀고 Start.cmd를 두 번 누르세요. 브�
 2. Shared server. Give the server source archive to your administrator to configure sign-in and storage. Local records are excluded. Never expose the desktop trial to the internet.
 
 Choose “Practice one order without saving” first. Tap both boxes at pickup. Select “Start warehouse practice” and tap each box again at the warehouse. Resume in the same tab or start over. Practice never creates orders or charges. In “Live orders”, follow the prompts to add a receiving location, sender and driver. Review the order before submitting. Use “Open full form” for flights, scales and attachments. Switch between the simple and full menus at any time.
+
+Drivers can select 1 or 2 jobs per day and go online. This turns off automatic assignment. Ongoing jobs and jobs accepted and completed today count toward the limit in the hub's time zone. Confirm pay with the dispatcher before accepting if no estimate is shown.
+
+Sign in and choose “Offer my space for parcels” at signup or open /share. Apply for one space per account, with daily hours and box capacity. Keep addresses and phone numbers out of the public name and area. A separate manager approves server applications. The PC trial allows self-approval and saves these changes, so use fictional details. Upgrade servers by backing up first and applying migrations through 0027_shared_spaces.sql.
+
+Orders reserve space immediately. Pausing bookings preserves existing orders. Scan each box after driver pickup. Confirm handover only when all boxes have physically left. A manager can record a missed confirmation with a reason. Host fees are not paid automatically.
 
 Close the app and run Backup.cmd. Press Win + R and enter %LOCALAPPDATA%\Ddalbaeman. Keep a copy of backups on a separate drive. Preserve the existing data directory under another name before running Restore.cmd. Restore only uses the most recent completed copy when data does not exist.

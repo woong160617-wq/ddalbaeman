@@ -69,6 +69,7 @@ export const partners = sqliteTable(
     hubId: text().references(() => hubs.id),
     vehicle: text().notNull().default(''),
     capacity: integer().notNull().default(100),
+    dailyLimit: integer().notNull().default(0),
     available: integer().notNull().default(1),
     active: integer().notNull().default(1),
   },
@@ -114,6 +115,7 @@ export const orders = sqliteTable(
       .notNull()
       .references(() => hubs.id),
     driverId: text().references(() => partners.id),
+    assignedAt: text(),
     status: text().notNull().default('pending'),
     resumeStatus: text(),
     boxes: integer().notNull(),
@@ -133,6 +135,7 @@ export const orders = sqliteTable(
     lastMutation: text().notNull(),
   },
   (t) => [
+    index('idx_orders_driver_day').on(t.driverId, t.assignedAt),
     uniqueIndex('idx_orders_reference').on(t.reference),
     uniqueIndex('idx_orders_qr').on(t.qrToken),
     index('idx_orders_merchant').on(t.merchantId),
@@ -211,4 +214,48 @@ export const invites = sqliteTable(
     usedBy: text(),
   },
   (t) => [uniqueIndex('idx_invites_hash').on(t.tokenHash)],
+);
+
+// Space applicants do not receive operational membership or access to order details.
+export const sharedSpaces = sqliteTable(
+  'shared_spaces',
+  {
+    id: text().primaryKey(),
+    ownerId: text().notNull(),
+    name: text().notNull(),
+    area: text().notNull(),
+    address: text().notNull(),
+    phone: text().notNull(),
+    kind: text().notNull(),
+    timezone: text().notNull(),
+    opens: text().notNull(),
+    closes: text().notNull(),
+    capacity: integer().notNull(),
+    status: text().notNull(),
+    accepting: integer().notNull().default(0),
+    reviewNote: text().notNull().default(''),
+    reviewedBy: text(),
+    createdAt: text().notNull(),
+    updatedAt: text().notNull(),
+    revision: text().notNull(),
+  },
+  (t) => [
+    uniqueIndex('idx_shared_owner').on(t.ownerId),
+    index('idx_space_status').on(t.status, t.createdAt),
+  ],
+);
+export const spaceReservations = sqliteTable(
+  'space_reservations',
+  {
+    orderId: text()
+      .primaryKey()
+      .references(() => orders.id),
+    spaceId: text()
+      .notNull()
+      .references(() => sharedSpaces.id),
+    boxes: integer().notNull(),
+    releasedAt: text(),
+    releasedBy: text(),
+  },
+  (t) => [index('idx_reserved_space').on(t.spaceId, t.releasedAt)],
 );

@@ -6,6 +6,7 @@ import { all, first, id, now, statement, database } from '../db';
 export async function saveHub(member: Member, data: Record<string, unknown>) {
   admin(member);
   const hubId = typeof data.id === 'string' ? data.id : id();
+  ensure(!(await first('SELECT id FROM shared_spaces WHERE id=?',hubId)),'공유 집하지는 내 공간에서 관리하세요.',409);
   const cutoff = text(data.cutoff, '마감시간', 5);
   ensure(
     /^([01]\d|2[0-3]):[0-5]\d$/.test(cutoff),

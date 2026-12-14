@@ -190,6 +190,13 @@
       "when": 1797211410037,
       "tag": "0026_collection_places",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "6",
+      "when": 1797215441125,
+      "tag": "0027_shared_spaces",
+      "breakpoints": true
     }
   ]
 }

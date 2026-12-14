@@ -226,10 +226,11 @@ export async function createOrder(
     }
     throw e;
   }
-  if (result[0].meta.changes !== 1 && (await creditBlocked(order, creditHash)))
+  // A shared hub also writes a reservation in the same statement.
+  if (result[0].meta.changes === 0 && (await creditBlocked(order, creditHash)))
     await queueCreditRequest(member, data, order);
   ensure(
-    result[0].meta.changes === 1,
+    result[0].meta.changes > 0,
     '항편 일정 또는 단가가 변경되었습니다. 새로고침 후 접수하세요.',
     409,
   );

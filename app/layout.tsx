@@ -22,6 +22,7 @@ import './styles/consols.css';
 import './styles/operations.css';
 import './styles/about.css';
 import './styles/start.css';
+import './styles/sharing.css';
 export const viewport = {
   width: 'device-width',
   initialScale: 1,

@@ -18,6 +18,7 @@ import { ApiError } from '@/lib/api';
 export function Scanner({
   hubs,
   role,
+  spaceOnly = false,
   initialStage = 'pickup',
   initialHub = '',
   initialCode = '',
@@ -27,7 +28,8 @@ export function Scanner({
   owner,
 }: {
   hubs: Hub[];
-  role: Role;
+  role?: Role;
+  spaceOnly?: boolean;
   initialStage?: string;
   initialHub?: string;
   initialCode?: string;
@@ -92,7 +94,12 @@ export function Scanner({
         id: string;
         message: string;
         duplicate: boolean;
-      }>('/api/scan', { code: value, stage, hubId });
+      }>(
+        spaceOnly ? '/api/sharing' : '/api/scan',
+        spaceOnly
+          ? { action: 'receive', code: value }
+          : { code: value, stage, hubId },
+      );
       setSuccess(result.message);
       setHistory((prev) =>
         [
@@ -103,7 +110,11 @@ export function Scanner({
       setCode('');
       await onScanned();
     } catch (e) {
-      if (owner && (!(e instanceof ApiError) || e.status >= 500)) {
+      if (
+        !spaceOnly &&
+        owner &&
+        (!(e instanceof ApiError) || e.status >= 500)
+      ) {
         try {
           const s = await deviceStore();
           await s.enqueue(owner, 'scan', { code: value, stage, hubId });
@@ -187,39 +198,41 @@ export function Scanner({
       </div>
       <div className="scanner-grid">
         <section className="panel scanner-panel">
-          <div className="form-grid">
-            <Field label={tr('스캔 작업')}>
-              <Choice
-                label={tr('스캔 작업')}
-                value={stage}
-                onChange={(v) => {
-                  stop();
-                  setStage(v);
-                  lastCode.current = '';
-                }}
-                items={[
-                  { value: 'pickup', label: tr('기사 · 박스 인수') },
-                  { value: 'destination', label: tr('배송지 · 박스 확인') },
-                  ...(role === 'admin'
-                    ? [{ value: 'receive', label: tr('관리자 · 입고 검수') }]
-                    : []),
-                ]}
-              />
-            </Field>
-            {stage === 'receive' && (
-              <Field label={tr('현재 입고지')}>
+          {!spaceOnly && (
+            <div className="form-grid">
+              <Field label={tr('스캔 작업')}>
                 <Choice
-                  label={tr('현재 입고지')}
-                  value={hubId}
+                  label={tr('스캔 작업')}
+                  value={stage}
                   onChange={(v) => {
                     stop();
-                    setHubId(v);
+                    setStage(v);
+                    lastCode.current = '';
                   }}
-                  items={hubs.map((h) => ({ value: h.id, label: h.name }))}
+                  items={[
+                    { value: 'pickup', label: tr('기사 · 박스 인수') },
+                    { value: 'destination', label: tr('배송지 · 박스 확인') },
+                    ...(role === 'admin'
+                      ? [{ value: 'receive', label: tr('관리자 · 입고 검수') }]
+                      : []),
+                  ]}
                 />
               </Field>
-            )}
-          </div>
+              {stage === 'receive' && (
+                <Field label={tr('현재 입고지')}>
+                  <Choice
+                    label={tr('현재 입고지')}
+                    value={hubId}
+                    onChange={(v) => {
+                      stop();
+                      setHubId(v);
+                    }}
+                    items={hubs.map((h) => ({ value: h.id, label: h.name }))}
+                  />
+                </Field>
+              )}
+            </div>
+          )}
           <Feedback error={tr(error)} success={tr(success)} />
           <div className={`camera-frame ${active ? 'active' : ''}`}>
             <video
@@ -326,8 +339,13 @@ export function Scanner({
           {history.length ? (
             history.map((item, i) => (
               <button
+                disabled={spaceOnly}
                 className="scan-history"
-                aria-label={tr('{0} · 배송 건 열기', { '0': item.message })}
+                aria-label={
+                  spaceOnly
+                    ? tr(item.message)
+                    : tr('{0} · 배송 건 열기', { '0': item.message })
+                }
                 key={i}
                 onClick={() => {
                   stop();

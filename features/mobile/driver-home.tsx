@@ -5,6 +5,7 @@ import { MapPin, Phone, ScanLine, ArrowRight } from 'lucide-react';
 import type { Order, Hub, Partner } from '@/domain/types';
 import { deadlineLabel, formatTime } from '@/domain/orders';
 import { formatMoney } from '@/domain/money';
+import { jobsLeft } from '@/domain/sharing';
 import { mapLink } from '@/domain/maps';
 import { Empty } from '@/components/shared/controls';
 import { StatusBadge } from '@/features/orders/status-badge';
@@ -42,6 +43,7 @@ export function DriverHome({
     .filter(
       (o) =>
         o.status === 'pending' &&
+        (!partner || (partner.available && jobsLeft(partner) !== 0)) &&
         Date.parse(o.deadline) > clock &&
         !['cancelled', 'departed'].includes(o.flight?.status || ''),
     )
@@ -90,6 +92,11 @@ export function DriverHome({
             <MapPin size={18} />
             {hub.name}
           </strong>
+          {hub.sharing && (
+            <p>
+              {hub.company} · {hub.sharing.opens}–{hub.sharing.closes}
+            </p>
+          )}
           <p>{hub.address || tr('배차 후 확인')}</p>
           {hub.address && (
             <div>
@@ -174,6 +181,9 @@ export function DriverHome({
               {tr('까지 입고')}
             </span>
           </div>
+          {choosing && !o.flight?.driver && (
+            <p>{tr('보수는 배차 전에 관리자와 확인하세요.')}</p>
+          )}
           {o.flight?.driver && (
             <p>
               {tr('예상 지급')}{' '}

@@ -1,5 +1,5 @@
 import type { Member, Order } from '@/domain/types';
-import {staffTask} from '@/domain/staff';
+import { staffTask } from '@/domain/staff';
 import { parseQr } from '@/domain/orders';
 import { ensure, text } from '@/domain/validation';
 import { admin, canOperate } from '../auth';
@@ -9,8 +9,30 @@ export async function scanParcel(
   member: Member,
   data: Record<string, unknown>,
 ) {
-  ensure(staffTask(member,data.stage==='receive'?['warehouse']:['warehouse','dispatch']),'담당 업무 권한이 없습니다.',403);
+  ensure(
+    staffTask(
+      member,
+      data.stage === 'receive' ? ['warehouse'] : ['warehouse', 'dispatch'],
+    ),
+    '담당 업무 권한이 없습니다.',
+    403,
+  );
   if (data.stage === 'destination') return scanDestination(member, data);
+  return recordParcel(member, data);
+}
+type Host = {
+  id: string;
+  name: string;
+  spaceId: string;
+  partnerId: string | null;
+};
+export async function receiveAtSpace(host: Host, code: unknown) {
+  return recordParcel(host, { code, stage: 'receive', hubId: host.spaceId });
+}
+async function recordParcel(
+  member: Member | Host,
+  data: Record<string, unknown>,
+) {
   let qr;
   try {
     qr = parseQr(text(data.code, 'QR 코드', 1000));
@@ -24,7 +46,24 @@ export async function scanParcel(
   ensure(order && qr.parcel <= order.boxes, '등록되지 않은 박스입니다.', 404);
   const stage = data.stage;
   ensure(stage === 'pickup' || stage === 'receive', '스캔 작업을 선택하세요.');
-  if (stage === 'pickup') canOperate(member, order);
+  if ('spaceId' in member) {
+    ensure(
+      stage === 'receive' &&
+        order.hubId === member.spaceId &&
+        (!member.partnerId || order.driverId !== member.partnerId),
+      '담당 업무 권한이 없습니다.',
+      403,
+    );
+    ensure(
+      await first(
+        `SELECT r.orderId FROM space_reservations r JOIN shared_spaces s ON s.id=r.spaceId WHERE s.ownerId=? AND s.status='approved' AND r.orderId=? AND r.releasedAt IS NULL`,
+        member.id,
+        order.id,
+      ),
+      '담당 업무 권한이 없습니다.',
+      403,
+    );
+  } else if (stage === 'pickup') canOperate(member, order);
   else {
     admin(member);
     ensure(
@@ -45,6 +84,7 @@ export async function scanParcel(
       message: '이미 처리한 박스입니다.',
     };
   if (stage === 'pickup') {
+    ensure(!('spaceId' in member), '담당 업무 권한이 없습니다.', 403);
     canOperate(member, order);
     ensure(
       order.status === 'assigned' || order.status === 'picked_up',
@@ -52,11 +92,6 @@ export async function scanParcel(
     );
     ensure(order.pickupAt <= now(), '아직 픽업 준비시간 전입니다.');
   } else {
-    admin(member);
-    ensure(
-      data.hubId === order.hubId,
-      '이 박스의 지정 입고지와 현재 입고지가 다릅니다.',
-    );
     ensure(
       ['assigned', 'picked_up', 'arrived', 'received'].includes(order.status) &&
         !!(await first(
@@ -77,7 +112,7 @@ export async function scanParcel(
     nextStatus = stage === 'pickup' ? 'picked_up' : 'received';
   const result = await database().batch([
     statement(
-      `INSERT OR IGNORE INTO scans (id,orderId,stage,parcel,actorId,createdAt) SELECT ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM orders WHERE id=? AND status IN (${allowed}) AND driverId IS ?) ${stage === 'receive' ? "AND EXISTS(SELECT 1 FROM scans WHERE orderId=? AND stage='pickup' AND parcel=?)" : ''}`,
+      `INSERT OR IGNORE INTO scans (id,orderId,stage,parcel,actorId,createdAt) SELECT ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM orders WHERE id=? AND status IN (${allowed}) AND driverId IS ?) ${'spaceId' in member ? "AND EXISTS(SELECT 1 FROM space_reservations r JOIN shared_spaces s ON r.spaceId=s.id WHERE s.ownerId=? AND s.status='approved' AND r.orderId=? AND r.releasedAt IS NULL)" : ''} ${stage === 'receive' ? "AND EXISTS(SELECT 1 FROM scans WHERE orderId=? AND stage='pickup' AND parcel=?)" : ''}`,
       scanId,
       order.id,
       stage,
@@ -86,6 +121,7 @@ export async function scanParcel(
       stamp,
       order.id,
       order.driverId,
+      ...('spaceId' in member ? [member.id, order.id] : []),
       ...(stage === 'receive' ? [order.id, qr.parcel] : []),
     ),
     statement(

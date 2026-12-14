@@ -1,3 +1,4 @@
+import {sharingError} from '@/server/sharing-error';
 import type { Member } from '@/domain/types';
 import { database, all, first, now, statement } from '@/server/db';
 import { ensure, uuid, AppError, number } from '@/domain/validation';
@@ -104,7 +105,7 @@ export async function commitBulk(
             row.orderId,
           ),
         ]);
-        if (result[1].meta.changes !== 1)
+        if (result[1].meta.changes === 0)
           ensure(
             false,
             (await creditBlocked(plan.order, plan.creditHash))
@@ -114,6 +115,7 @@ export async function commitBulk(
           );
       }
     } catch (e) {
+      e=sharingError(e)??e;
       if (!(e instanceof AppError) && !String(e).includes('UNIQUE constraint'))
         throw e;
       status = 'failed';

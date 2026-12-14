@@ -29,6 +29,7 @@ import { IntegrationsBoard } from './integrations/board';
 import { ExternalNoticeInbox } from './integrations/notice-inbox';
 import { DriverHome } from './mobile/driver-home';
 import Link from 'next/link';
+import { DriverLimit } from './sharing/driver-limit';
 import { InstallApp } from './mobile/install-app';
 import { TrackingBoard } from './tracking/tracking-board';
 import { TrackingDialog } from './tracking/tracking-dialog';
@@ -336,6 +337,12 @@ export function WorkspaceApp({
           </label>
         </div>
       )}
+      {visibleView === 'dashboard' &&
+        role === 'driver' &&
+        partner &&
+        (data.member.role === 'driver' || supervisor(data.member)) && (
+          <DriverLimit key={partner.id} partner={partner} refresh={refresh} />
+        )}
       <Feedback error={failure || error} />
       {visibleView === 'remeasurements' && role !== 'driver' && (
         <MeasurementBoard
@@ -401,6 +408,13 @@ export function WorkspaceApp({
       {visibleView === 'dashboard' && (
         <>
           <div className="start-tools start-top">
+            {(data.member.role !== 'admin' || supervisor(data.member)) && (
+              <Link href="/share" className="btn share-entry">
+                {canGuide
+                  ? tr('공유 집하지 관리')
+                  : tr('내 공간을 집하지로 제공하기')}
+              </Link>
+            )}
             {canSimplify && (
               <button type="button" onClick={() => changeSimple(!simple)}>
                 {simple ? tr('전체 메뉴') : tr('간단 메뉴')}

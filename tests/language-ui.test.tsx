@@ -10,6 +10,8 @@ import type { Order, Workspace } from '../domain/types';
 import { OrderActions } from '../features/orders/order-actions';
 import { HandoverPanel } from '../features/orders/handover-panel';
 import { StartGuide, PracticeView } from '../features/start/guide';
+import { DriverLimit } from '../features/sharing/driver-limit';
+import { SpaceForm } from '../features/sharing/portal';
 import { Overview } from '../features/dashboard/overview';
 import { loadMessages, locales, type Locale } from '../domain/i18n/locales';
 import { createTranslator } from '../domain/i18n/translate';
@@ -29,6 +31,47 @@ const noOp = () => {};
 const adminRole = 'admin' as const;
 
 for (const code of codes) {
+  void test(`${code}: part-time limits and the shared space application are translated`, async () => {
+    const messages = await loadMessages(code),
+      tr = createTranslator(messages);
+    const partner = {
+      id: 'D',
+      kind: 'driver' as const,
+      name: 'D',
+      phone: '',
+      address: '',
+      hubId: 'H',
+      vehicle: '',
+      capacity: 5,
+      active: 1,
+      available: 1,
+      dailyLimit: 2,
+      todayJobs: 1,
+    };
+    const html = renderToStaticMarkup(
+      <LocaleProvider initialLocale={code} initialMessages={messages}>
+        <DriverLimit partner={partner} refresh={async () => {}} />
+        <SpaceForm previous={null} busy={false} send={async () => {}} />
+      </LocaleProvider>,
+    );
+    for (const label of [
+      '오늘 남은 건수',
+      '하루 1건',
+      '하루 2건',
+      '공유 공간',
+      '가정집',
+      '보관 가능 박스',
+      '집하지 신청',
+    ])
+      assert.ok(html.includes(escape(tr(label))), label);
+    assert.match(html, /1 \/ 2/);
+    assert.match(html, /name="consent"/);
+    if (code !== 'ko')
+      assert.doesNotMatch(
+        html.replace(/<select[\s\S]*?<\/select>/g, ''),
+        /[가-힣]/,
+      );
+  });
   void test(`${code}: desktop dashboard and actual navigation render translated labels`, async () => {
     const messages = await loadMessages(code),
       tr = createTranslator(messages);

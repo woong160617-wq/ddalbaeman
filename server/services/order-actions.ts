@@ -1,5 +1,6 @@
 import type { Member, Order, Partner } from '@/domain/types';
-import {staffTask} from '@/domain/staff';
+import { localInput } from '@/domain/orders';
+import { staffTask } from '@/domain/staff';
 import { ensure, text, date } from '@/domain/validation';
 import { admin, canOperate, ownOrder } from '../auth';
 import { database, first, all, id, now, statement } from '../db';
@@ -53,7 +54,7 @@ async function mutate(
     ),
   ]);
   ensure(
-    result[0].meta.changes === 1,
+    result[0].meta.changes > 0,
     '오더·기사 조건이 변경되었거나 정산·실측·원가 배부 기록이 있습니다. 관련 명세서와 원가 배부를 먼저 확인하세요.',
     409,
   );
@@ -64,6 +65,7 @@ async function assign(
   order: Order,
   driverId: string,
   eta?: string,
+  automatic = false,
 ) {
   ensure(
     order.status === 'pending' ||
@@ -92,13 +94,29 @@ async function assign(
       '예상 도착시간은 현재·픽업 준비시간 이후, 마감시간 이내여야 합니다.',
     );
   }
+  if (eta) {
+    const space = await first<{ opens: string; timezone: string }>(
+      'SELECT opens,timezone FROM shared_spaces WHERE id=?',
+      order.hubId,
+    );
+    if (space)
+      ensure(
+        localInput(eta, space.timezone) >=
+          localInput(order.deadline, space.timezone).slice(0, 11) + space.opens,
+        '마감일의 집하지 운영 시간 안에 도착해야 합니다.',
+      );
+  }
   return mutate(
     member,
     order,
-    { driverId, status: 'assigned' },
+    {
+      driverId,
+      status: 'assigned',
+      ...(driverId !== order.driverId ? { assignedAt: now() } : {}),
+    },
     '기사 배차',
     `${driver.name}${eta ? ' · 예상 입고 ' + eta : ''}`,
-    `EXISTS (SELECT 1 FROM partners p WHERE p.id=? AND p.active=1 AND p.available=1 AND p.hubId=orders.hubId AND p.capacity>=orders.boxes+COALESCE((SELECT SUM(o.boxes) FROM orders o WHERE o.driverId=p.id AND o.id<>orders.id AND o.status IN ('assigned','picked_up','arrived','issue')),0))`,
+    `EXISTS (SELECT 1 FROM partners p WHERE p.id=? AND p.active=1 AND p.available=1 AND p.hubId=orders.hubId ${automatic ? 'AND p.dailyLimit=0' : ''} AND p.capacity>=orders.boxes+COALESCE((SELECT SUM(o.boxes) FROM orders o WHERE o.driverId=p.id AND o.id<>orders.id AND o.status IN ('assigned','picked_up','arrived','issue')),0))`,
     [driverId],
   );
 }
@@ -108,7 +126,18 @@ export async function orderAction(
   data: Record<string, unknown>,
 ) {
   const action = text(data.action, '작업');
-  ensure(staffTask(member,action==='cancel'?['reception']:['assign','autoAssign','reschedule'].includes(action)?['dispatch']:['warehouse','dispatch']),'담당 업무 권한이 없습니다.',403);
+  ensure(
+    staffTask(
+      member,
+      action === 'cancel'
+        ? ['reception']
+        : ['assign', 'autoAssign', 'reschedule'].includes(action)
+          ? ['dispatch']
+          : ['warehouse', 'dispatch'],
+    ),
+    '담당 업무 권한이 없습니다.',
+    403,
+  );
   if (action === 'claim') {
     ensure(member.role === 'driver', '기사만 직접 배차받을 수 있습니다.', 403);
     ensure(
@@ -130,7 +159,7 @@ export async function orderAction(
   if (action === 'autoAssign') {
     admin(member);
     const drivers = await all<Partner>(
-      `SELECT p.* FROM partners p WHERE p.kind='driver' AND p.active=1 AND p.available=1 AND p.hubId=? AND p.capacity>=?+COALESCE((SELECT SUM(boxes) FROM orders WHERE driverId=p.id AND status IN ('assigned','picked_up','arrived','issue')),0) ORDER BY (SELECT COUNT(*) FROM orders WHERE driverId=p.id AND status IN ('assigned','picked_up','arrived','issue')),p.id`,
+      `SELECT p.* FROM partners p WHERE p.kind='driver' AND p.dailyLimit=0 AND p.active=1 AND p.available=1 AND p.hubId=? AND p.capacity>=?+COALESCE((SELECT SUM(boxes) FROM orders WHERE driverId=p.id AND status IN ('assigned','picked_up','arrived','issue')),0) ORDER BY (SELECT COUNT(*) FROM orders WHERE driverId=p.id AND status IN ('assigned','picked_up','arrived','issue')),p.id`,
       order.hubId,
       order.boxes,
     );
@@ -138,7 +167,7 @@ export async function orderAction(
       drivers.length,
       '같은 입고지에서 물량을 실을 수 있는 운행 중 기사가 없습니다.',
     );
-    return assign(member, order, drivers[0].id);
+    return assign(member, order, drivers[0].id, undefined, true);
   }
   ownOrder(member, order);
   if (action === 'cancel') {
