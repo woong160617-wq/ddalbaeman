@@ -278,5 +278,105 @@
     "kind": "declaration-and-standard-text",
     "reviewed": "2026-09-07",
     "scope": "The npm package gitHead is 6fc6c3716752879fa683f7925dbc51cf2c7930ee. No separate copyright statement was found at that revision; the author field is preserved without inventing a copyright year."
+  },
+  {
+    "package": "@cloudflare/kv-asset-handler",
+    "version": "0.5.1",
+    "license": "MIT OR Apache-2.0",
+    "file": "_cloudflare_kv-asset-handler-0.5.1.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workers-sdk/%40cloudflare%2Fkv-asset-handler%400.5.1/LICENSE-APACHE"
+  },
+  {
+    "package": "@cloudflare/unenv-preset",
+    "version": "2.16.2",
+    "license": "MIT OR Apache-2.0",
+    "file": "_cloudflare_unenv-preset-2.16.2.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workers-sdk/%40cloudflare%2Funenv-preset%402.16.2/LICENSE-APACHE"
+  },
+  {
+    "package": "@cloudflare/vite-plugin",
+    "version": "1.72.2",
+    "license": "MIT",
+    "file": "_cloudflare_vite-plugin-1.72.2.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workers-sdk/%40cloudflare%2Fvite-plugin%401.72.2/LICENSE-MIT"
+  },
+  {
+    "package": "@cloudflare/workerd-windows-64",
+    "version": "1.20261201.1",
+    "license": "Apache-2.0",
+    "file": "_cloudflare_workerd-windows-64-1.20261201.1.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workerd/d37a9a309131fec5c6c3a6ea6db15fe42904cd6a/LICENSE"
+  },
+  {
+    "package": "@cloudflare/workers-types",
+    "version": "5.20261210.1",
+    "license": "MIT OR Apache-2.0",
+    "file": "_cloudflare_workers-types-5.20261210.1.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workerd/4a278a0cbb75e516dc59ab0c08f83409156e9d3b/LICENSE"
+  },
+  {
+    "package": "@cloudflare/workers-utils",
+    "version": "0.61.0",
+    "license": "MIT OR Apache-2.0",
+    "file": "_cloudflare_workers-utils-0.61.0.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workers-sdk/%40cloudflare%2Fworkers-utils%400.61.0/LICENSE-APACHE"
+  },
+  {
+    "package": "@oxfmt/binding-win32-x64-msvc",
+    "version": "0.82.0",
+    "license": "MIT",
+    "file": "_oxfmt_binding-win32-x64-msvc-0.82.0.txt",
+    "source": "https://raw.githubusercontent.com/oxc-project/oxc/oxfmt_v0.82.0/LICENSE"
+  },
+  {
+    "package": "@resvg/resvg-wasm",
+    "version": "2.4.1",
+    "license": "MPL-2.0",
+    "file": "_resvg_resvg-wasm-2.4.1.txt",
+    "source": "https://raw.githubusercontent.com/yisibl/resvg-js/2347b417e1955a6954223f1c17b815e177a01765/LICENSE"
+  },
+  {
+    "package": "@rolldown/binding-win32-x64-msvc",
+    "version": "1.4.0",
+    "license": "MIT",
+    "file": "_rolldown_binding-win32-x64-msvc-1.4.0.txt",
+    "source": "https://raw.githubusercontent.com/rolldown/rolldown/v1.4.0/LICENSE"
+  },
+  {
+    "package": "undici-types",
+    "version": "5.26.5",
+    "license": "MIT",
+    "file": "undici-types-5.26.5.txt",
+    "source": "https://raw.githubusercontent.com/nodejs/undici/9197790ae0d015b40b75fd0c5cdb7420704b5272/LICENSE"
+  },
+  {
+    "package": "miniflare",
+    "version": "5.20261201.0-beta",
+    "license": "MIT",
+    "file": "miniflare-5.20261201.0-beta.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workers-sdk/miniflare%405.20261201.0-beta/LICENSE-MIT"
+  },
+  {
+    "package": "workerd",
+    "version": "1.20261201.1",
+    "license": "Apache-2.0",
+    "file": "workerd-1.20261201.1.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workerd/d37a9a309131fec5c6c3a6ea6db15fe42904cd6a/LICENSE"
+  },
+  {
+    "package": "wrangler",
+    "version": "4.171.0",
+    "license": "MIT OR Apache-2.0",
+    "file": "wrangler-4.171.0.txt",
+    "source": "https://raw.githubusercontent.com/cloudflare/workers-sdk/wrangler%404.171.0/LICENSE-APACHE"
+  },
+  {
+    "package": "tr46",
+    "version": "0.0.3",
+    "license": "MIT",
+    "file": "tr46-0.0.3.txt",
+    "source": "https://registry.npmjs.org/tr46/0.0.3",
+    "kind": "declaration-and-standard-text",
+    "reviewed": "2026-12-14"
   }
 ]
