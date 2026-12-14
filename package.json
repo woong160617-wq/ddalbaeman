@@ -76,7 +76,7 @@
       "esbuild": "0.25.12"
     },
     "satori": {
-      "fflate": "0.8.4"
+      "fflate": "0.7.5"
     }
   }
 }
