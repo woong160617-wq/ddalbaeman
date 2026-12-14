@@ -284,6 +284,54 @@
 .shipment-progress [data-slot='progress-track'] {
   height: 6px;
 }
+.handover {
+  background: #f1f6fa;
+  color: #24435b;
+  border: 1px solid #d6e2eb;
+  border-radius: 12px;
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.handover header,
+.handover-row,
+.driver-handover {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  align-items: center;
+}
+.handover h3 {
+  font-size: 15px;
+  font-weight: 650;
+}
+.handover-row,
+.handover p {
+  margin-top: 8px;
+  line-height: 1.55;
+}
+.handover-row:first-of-type {
+  border-top: 1px solid #d6e2eb;
+  padding-top: 8px;
+}
+.handover-row span {
+  max-height: 7em;
+  overflow: auto;
+}
+.handover [role='alert'],
+.handover-difference {
+  color: #913912;
+  background: #fff2e7;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+.driver-handover {
+  color: #24435b;
+  font-size: 14px;
+}
 .detail-columns {
   display: grid;
   grid-template-columns: 1fr 1fr;

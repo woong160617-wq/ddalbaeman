@@ -3524,5 +3524,12 @@
   "{0} · 화주 계약\n{1}": "{0} · Contrato del remitente\n{1}",
   "{0} · 변경할 단가 및 산정 기준\n{1}": "{0} · Tarifa y base de cálculo que se modificarán:\n{1}",
   "한도 ": "Límite ",
-  "외부자료 · ": "Datos externos · "
+  "외부자료 · ": "Datos externos · ",
+  "박스 인계 대조": "Verificación de entrega de cajas",
+  "미인수 {0}박스": "Por recoger · {0}",
+  "인수 후 미입고 {0}박스": "Recogidas, pendientes de entrada al almacén · {0}",
+  "오더와 스캔 기록이 다릅니다. 새로고침 후 박스 번호를 확인하세요.": "El pedido y los escaneos no coinciden. Actualice y revise los números de caja.",
+  "패킹의 박스 번호와 총중량을 확인하세요.": "Revise los números de caja y el peso bruto de la lista de empaque.",
+  "패킹 중량 · 입고분 / 전체": "Peso según lista · recibido / total",
+  "접수 {0} 대비 패킹 차이 {1} · 운임 유지": "Pedido {0} · Diferencia de empaque {1} · Flete sin cambios"
 }

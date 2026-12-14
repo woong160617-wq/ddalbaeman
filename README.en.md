@@ -2,7 +2,7 @@
 
 **0.1.0-beta — created by 박지웅 TENXTEN · Apache-2.0**
 
-[한국어](README.md) · [Installation](docs/local-setup.md) · [Beta scope and limitations (Korean)](docs/public-beta.md) · [License](LICENSE) · [Attribution](NOTICE)
+[한국어](README.md) · [简体中文](README.zh.md) · [Box handover guide](docs/handover.md) · [Installation](docs/local-setup.md) · [Beta scope and limitations (Korean)](docs/public-beta.md) · [License](LICENSE) · [Attribution](NOTICE)
 
 Official source: [woong160617-wq/ddalbaeman](https://github.com/woong160617-wq/ddalbaeman) · [First beta release notes](docs/releases/v0.1.0-beta.md)
 

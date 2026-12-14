@@ -42,6 +42,27 @@ export async function currentPacking(orderId: string) {
     orderId,
   );
 }
+// Only the current revision and box weights are needed for the handover summary.
+export async function handoverPacking(orderId: string) {
+  const row = await first<{
+    orderId: string;
+    boxes: string;
+    grossGrams: number;
+  }>(
+    `SELECT CASE WHEN json_valid(r.documentJson) THEN json_extract(r.documentJson,'$.orderId') END orderId,
+      CASE WHEN json_valid(r.documentJson) THEN r.documentJson -> '$.boxes' END boxes, r.grossGrams
+     FROM packings p LEFT JOIN packing_revisions r ON r.id=p.revision AND r.orderId=p.orderId
+     WHERE p.orderId=?`,
+    orderId,
+  );
+  return row
+    ? {
+        orderId: row.orderId,
+        boxes: JSON.parse(row.boxes ?? 'null'),
+        grossGrams: row.grossGrams,
+      }
+    : null;
+}
 export async function packingDetail(
   member: Member,
   orderId: string,

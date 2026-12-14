@@ -9,6 +9,7 @@ import {
   Clock3,
   ScanLine,
 } from 'lucide-react';
+import { staffTask } from '@/domain/staff';
 import type { Order, Workspace } from '@/domain/types';
 import { Choice, Field, Feedback, Confirm } from '@/components/shared/controls';
 import { patch, message } from '@/lib/api';
@@ -96,12 +97,14 @@ export function OrderActions({
           </div>
         )}
       <div className="button-row wrap">
-        {(isAdmin || isDriver) && order.status === 'assigned' && (
-          <button className="btn primary" onClick={() => onScan('pickup')}>
-            <ScanLine size={16} />
-            {tr('QR 인수 스캔')}
-          </button>
-        )}
+        {(isAdmin || isDriver) &&
+          staffTask(data.member, ['dispatch', 'warehouse']) &&
+          order.status === 'assigned' && (
+            <button className="btn primary" onClick={() => onScan('pickup')}>
+              <ScanLine size={16} />
+              {tr('QR 인수 스캔')}
+            </button>
+          )}
         {(isAdmin || isDriver) && order.status === 'picked_up' && (
           <button
             className="btn primary"
@@ -112,12 +115,15 @@ export function OrderActions({
             {tr('입고지 도착')}
           </button>
         )}
-        {isAdmin && ['picked_up', 'arrived'].includes(order.status) && (
-          <button className="btn primary" onClick={() => onScan('receive')}>
-            <CheckCheck size={16} />
-            {tr('QR 입고 검수')}
-          </button>
-        )}
+        {isAdmin &&
+          staffTask(data.member, ['warehouse']) &&
+          order.pickedCount > order.receivedCount &&
+          ['assigned', 'picked_up', 'arrived'].includes(order.status) && (
+            <button className="btn primary" onClick={() => onScan('receive')}>
+              <CheckCheck size={16} />
+              {tr('QR 입고 검수')}
+            </button>
+          )}
         {(isAdmin || isDriver) &&
           ['assigned', 'picked_up', 'arrived'].includes(order.status) && (
             <button className="btn" onClick={() => setAction('issue')}>

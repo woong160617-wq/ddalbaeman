@@ -5,7 +5,7 @@ import { OrderRouteHistory } from '@/features/consols/history';
 import { TrackingPanel } from '@/features/tracking/tracking-panel';
 import { PackingPanel } from '@/features/packing/packing-panel';
 import { MeasurementPanel } from '@/features/remeasurements/panel';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -29,6 +29,7 @@ import { formatMoney } from '@/domain/money';
 import { mapLink } from '@/domain/maps';
 import { Feedback } from '@/components/shared/controls';
 import { StatusBadge } from './status-badge';
+import { HandoverPanel } from './handover-panel';
 import { OrderActions } from './order-actions';
 import { LabelSheet } from '@/features/qr/label-sheet';
 export function OrderDetail({
@@ -47,20 +48,26 @@ export function OrderDetail({
   const { t: tr, locale } = useAppLocale();
   const [detail, setDetail] = useState<Detail | null>(null),
     [error, setError] = useState(''),
+    [refreshing, setRefreshing] = useState(false),
     [uploading, setUploading] = useState(false),
     [trackingEditing, setTrackingEditing] = useState(false),
     [packingEditing, setPackingEditing] = useState(false),
     [waybillEditing, setWaybillEditing] = useState(false),
     [measurementEditing, setMeasurementEditing] = useState(false),
     [tab, setTab] = useState('detail');
-  const refresh = useCallback(async () => {
-    try {
-      const result = await api<Detail>(`/api/orders/${id}`);
-      setDetail(result);
-      setError('');
-    } catch (e) {
-      setError(message(e));
-    }
+  const latestRequest = useRef(0);
+  const refresh = useCallback(() => {
+    const request = ++latestRequest.current;
+    return api<Detail>(`/api/orders/${id}`).then(
+      (result) => {
+        if (request !== latestRequest.current) return;
+        setDetail(result);
+        setError('');
+      },
+      (e: unknown) => {
+        if (request === latestRequest.current) setError(message(e));
+      },
+    );
   }, [id]);
   useEffect(() => {
     void refresh();
@@ -173,6 +180,17 @@ export function OrderDetail({
                   <Progress value={(order.receivedCount / order.boxes) * 100} />
                 </div>
               </div>
+              {order.status !== 'cancelled' && detail.handover && (
+                <HandoverPanel
+                  report={detail.handover}
+                  weight={order.weight}
+                  refresh={() => {
+                    setRefreshing(true);
+                    void refresh().finally(() => setRefreshing(false));
+                  }}
+                  busy={refreshing}
+                />
+              )}
               {order.issue && <Feedback error={order.issue} />}
               <div className="detail-columns">
                 <section className="detail-block">

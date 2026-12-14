@@ -1,4 +1,5 @@
 import test from 'node:test';
+import './handover.test';
 import './weights.test';
 import './polling.test';
 import './ops11.test';

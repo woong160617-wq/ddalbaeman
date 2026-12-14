@@ -113,6 +113,20 @@ export function DriverHome({
               {o.flight.code} · {o.flight.origin} → {o.flight.destination}
             </p>
           )}
+          {o.driverId && o.driverId === partner?.id && o.status !== 'issue' && (
+            <div className="driver-handover">
+              {o.pickedCount < o.boxes && (
+                <b>{tr('미인수 {0}박스', { 0: o.boxes - o.pickedCount })}</b>
+              )}
+              {o.pickedCount > o.receivedCount && (
+                <span>
+                  {tr('인수 후 미입고 {0}박스', {
+                    0: o.pickedCount - o.receivedCount,
+                  })}
+                </span>
+              )}
+            </div>
+          )}
           <div className="driver-deadline">
             <b>{tr(deadlineLabel(o.deadline))}</b>
             <span>

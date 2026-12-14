@@ -2,7 +2,7 @@
 
 **0.1.0-beta · 제작자 박지웅 TENXTEN · Apache-2.0**
 
-[English](README.en.md) · [설치 안내](docs/local-setup.md) · [베타 범위·미검증 항목](docs/public-beta.md) · [LICENSE](LICENSE) · [NOTICE](NOTICE)
+[English](README.en.md) · [简体中文](README.zh.md) · [박스 인계 안내](docs/handover.md) · [설치 안내](docs/local-setup.md) · [베타 범위·미검증 항목](docs/public-beta.md) · [LICENSE](LICENSE) · [NOTICE](NOTICE)
 
 공식 소스: [woong160617-wq/ddalbaeman](https://github.com/woong160617-wq/ddalbaeman) · [첫 베타 릴리스 안내](docs/releases/v0.1.0-beta.md)
 

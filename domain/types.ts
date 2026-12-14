@@ -107,7 +107,8 @@ export interface OrderDetail {
   order: Order;
   events: OrderEvent[];
   attachments: Attachment[];
-  scans: { stage: string; parcel: number }[];
+  scans: import('./handover').Scan[];
+  handover: import('./handover').Handover;
 }
 export interface CreateOrder {
   requestId: string;

@@ -73,6 +73,10 @@ export async function testStaff12({request,db,base,hub,mf}) {
   eq(typeof receiptOrder.id,'string');
   // Compensation remains unresolved until an authorized review records it.
   const oid=(await request('merchant','/api/orders','POST',{...base,requestId:uuid(),items:'STAFF12 보상'})).id;
+  for(const profile of ['dispatch','accounting','reception','warehouse','supervisor']) {
+    const {handover}=await request('staff12-'+profile,'/api/orders/'+oid);
+    eq('packing' in handover,['reception','warehouse','supervisor'].includes(profile));
+  }
   const claim=(await request('merchant','/api/claims','POST',{requestId:uuid(),orderId:oid,kind:'damage',description:'승인 시험',parcels:[1]})).id;
   const cd=(await request('staff12-accounting','/api/claims/'+claim)).claim;
   await request('staff12-accounting','/api/claims/'+claim,'POST',{requestId:uuid(),revision:cd.revision,action:'resolve',resolution:'compensation',amount:1000,transactionRef:'STAFF12-PAID',note:'실제 보상 이체 내역 대조'},409);

@@ -6,6 +6,9 @@ import {
   WorkspaceShell,
   navigation,
 } from '../components/layout/workspace-shell';
+import type { Order, Workspace } from '../domain/types';
+import { OrderActions } from '../features/orders/order-actions';
+import { HandoverPanel } from '../features/orders/handover-panel';
 import { Overview } from '../features/dashboard/overview';
 import { loadMessages, locales, type Locale } from '../domain/i18n/locales';
 import { createTranslator } from '../domain/i18n/translate';
@@ -159,4 +162,75 @@ void test('server-page text and tab titles follow language changes, including sw
     assert.ok(html.includes(escape(tr('회원가입을 시작하세요.'))));
     previous = messages;
   }
+});
+
+for (const code of codes) {
+  void test(`${code}: handover shows exact pending boxes and signed packing difference`, async () => {
+    const messages = await loadMessages(code),
+      tr = createTranslator(messages);
+    const render = (differenceGrams: number) =>
+      renderToStaticMarkup(
+        <LocaleProvider initialLocale={code} initialMessages={messages}>
+          <HandoverPanel
+            weight={3.4}
+            refresh={noOp}
+            busy={false}
+            report={{
+              state: 'checked',
+              awaitingPickup: [1, 2, 3, 5],
+              awaitingReceipt: [4],
+              packing: {
+                state: 'checked',
+                receivedGrams: 0,
+                grossGrams: 3400 + differenceGrams,
+                differenceGrams,
+              },
+            }}
+          />
+        </LocaleProvider>,
+      );
+    const html = render(100);
+    assert.ok(html.includes(escape(tr('박스 인계 대조'))));
+    assert.ok(html.includes(escape(tr('인수 후 미입고 {0}박스', { 0: 1 }))));
+    assert.ok(html.includes('#1–3, 5') && html.includes('#4'));
+    assert.match(html, /\+0[.,]1 kg/);
+    assert.match(render(-2), /-0[.,]002 kg/);
+    assert.doesNotMatch(render(1), /handover-difference/);
+    if (code !== 'ko')
+      assert.doesNotMatch(
+        html.slice(html.indexOf('<section class="handover">')),
+        /[가-힣]/,
+      );
+  });
+}
+
+void test('partial pickup allows receipt by warehouse only for boxes in custody', () => {
+  const render = (staffProfile: string, receivedCount: number) =>
+    renderToStaticMarkup(
+      <OrderActions
+        order={
+          {
+            status: 'assigned',
+            boxes: 3,
+            pickedCount: 1,
+            receivedCount,
+            deadline: '2027-01-03T10:00:00.000Z',
+          } as Order
+        }
+        data={
+          {
+            member: { role: 'admin', staffProfile },
+            hubs: [],
+            partners: [],
+          } as unknown as Workspace
+        }
+        onScan={noOp}
+        onUpdated={async () => {}}
+      />,
+    );
+  assert.match(render('warehouse', 0), /QR 입고 검수/);
+  assert.doesNotMatch(render('warehouse', 1), /QR 입고 검수/);
+  assert.doesNotMatch(render('dispatch', 0), /QR 입고 검수/);
+  assert.match(render('dispatch', 0), /QR 인수 스캔/);
+  assert.doesNotMatch(render('accounting', 0), /QR 인수 스캔|QR 입고 검수/);
 });

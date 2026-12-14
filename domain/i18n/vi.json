@@ -3524,5 +3524,12 @@
   "{0} · 화주 계약\n{1}": "{0} · Hợp đồng chủ hàng\n{1}",
   "{0} · 변경할 단가 및 산정 기준\n{1}": "{0} · Đơn giá và cơ sở tính cần đổi:\n{1}",
   "한도 ": "Hạn mức ",
-  "외부자료 · ": "Dữ liệu bên ngoài · "
+  "외부자료 · ": "Dữ liệu bên ngoài · ",
+  "박스 인계 대조": "Đối chiếu bàn giao kiện",
+  "미인수 {0}박스": "Chờ lấy · {0} kiện",
+  "인수 후 미입고 {0}박스": "Đã lấy, chờ nhập kho · {0} kiện",
+  "오더와 스캔 기록이 다릅니다. 새로고침 후 박스 번호를 확인하세요.": "Đơn và bản ghi quét không khớp. Hãy làm mới và kiểm tra số kiện.",
+  "패킹의 박스 번호와 총중량을 확인하세요.": "Kiểm tra số kiện và trọng lượng cả bì trên phiếu đóng gói.",
+  "패킹 중량 · 입고분 / 전체": "Theo phiếu đóng gói · đã nhập / tổng",
+  "접수 {0} 대비 패킹 차이 {1} · 운임 유지": "Đã đăng ký {0} · Chênh lệch đóng gói {1} · Cước không đổi"
 }

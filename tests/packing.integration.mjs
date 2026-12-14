@@ -452,17 +452,63 @@ export async function testPacking({
     driverId: driver,
   });
   const token = (await request('merchant', '/api/orders/' + oid)).order.qrToken;
-  for (const parcel of [1, 2])
-    await request('driver', '/api/scan', 'POST', {
-      code: `DBM:${token}:${parcel}`,
-      stage: 'pickup',
-    });
-  for (const parcel of [1, 2])
-    await request('admin', '/api/scan', 'POST', {
-      code: `DBM:${token}:${parcel}`,
-      stage: 'receive',
-      hubId: hub,
-    });
+  const detail = (who) => request(who, '/api/orders/' + oid);
+  eq((await request('merchant', '/api/orders/' + missing)).handover.packing, {
+    state: 'missing',
+  });
+  eq('packing' in (await detail('driver')).handover, false);
+  const scan = (stage, parcel, expected = 200) =>
+    request(
+      stage === 'pickup' ? 'driver' : 'admin',
+      '/api/scan',
+      'POST',
+      {
+        code: `DBM:${token}:${parcel}`,
+        stage,
+        hubId: hub,
+      },
+      expected,
+    );
+  await scan('receive', 2, 400);
+  await scan('pickup', 2);
+  eq((await scan('pickup', 2)).duplicate, true);
+  eq((await detail('driver')).handover, {
+    state: 'checked',
+    awaitingPickup: [1],
+    awaitingReceipt: [2],
+  });
+  await scan('receive', 2);
+  eq((await scan('receive', 2)).duplicate, true);
+  const partial = await detail('admin');
+  eq(partial.order.status, 'assigned');
+  eq(partial.handover, {
+    state: 'checked',
+    awaitingPickup: [1],
+    awaitingReceipt: [],
+    packing: {
+      state: 'checked',
+      grossGrams: 3500,
+      receivedGrams: 2200,
+      differenceGrams: 100,
+    },
+  });
+  await scan('pickup', 1);
+  await scan('receive', 1);
+  const complete = await detail('merchant');
+  eq(complete.order.weight, 3.4);
+  eq(complete.order.fee, partial.order.fee);
+  eq(complete.order.status, 'received');
+  eq(complete.handover, {
+    state: 'checked',
+    awaitingPickup: [],
+    awaitingReceipt: [],
+    packing: {
+      state: 'checked',
+      grossGrams: 3500,
+      receivedGrams: 3500,
+      differenceGrams: 100,
+    },
+  });
   eq((await request('merchant', url(oid))).canEdit, true);
   await request('admin', `/api/flights/${fid}/master`, 'POST', {
     flightRevision: (await flight()).revision,
