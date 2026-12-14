@@ -116,7 +116,7 @@ export function HubManager({
     </>
   );
 }
-function HubForm({
+export function HubForm({
   hub,
   onClose,
   onSaved,

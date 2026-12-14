@@ -1,9 +1,10 @@
 'use client';
 import { useAppLocale } from '@/features/i18n/provider';
 import { useEffect, useState } from 'react';
-import { RefreshCw, FlaskConical, ArrowRight } from 'lucide-react';
+import { StartGuide, Practice, PracticeButton } from './start/guide';
+import { RefreshCw } from 'lucide-react';
 import { WorkspaceShell } from '@/components/layout/workspace-shell';
-import { Choice, Feedback, Confirm } from '@/components/shared/controls';
+import { Choice, Feedback } from '@/components/shared/controls';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -27,6 +28,7 @@ import { HardwareBoard } from './hardware/board';
 import { IntegrationsBoard } from './integrations/board';
 import { ExternalNoticeInbox } from './integrations/notice-inbox';
 import { DriverHome } from './mobile/driver-home';
+import Link from 'next/link';
 import { InstallApp } from './mobile/install-app';
 import { TrackingBoard } from './tracking/tracking-board';
 import { TrackingDialog } from './tracking/tracking-dialog';
@@ -52,6 +54,53 @@ import { LedgerBoard } from './ledger/board';
 import { CustomsBoard } from './customs/board';
 import { staffViewAllowed, supervisor } from '@/domain/staff';
 import type { Order, Role } from '@/domain/types';
+const signOutUrl = '/signout-with-chatgpt?return_to=%2F';
+function initialRoute() {
+  const params = new URLSearchParams(
+    typeof location === 'undefined' ? '' : location.search,
+  );
+  const code = params.get('scan') || '';
+  const requestedView = params.get('view');
+  const allowed = [
+    'orders',
+    'billing',
+    'flights',
+    'flight-capacity',
+    'hardware',
+    'integrations',
+    'external-notices',
+    'account',
+    'customers',
+    'tracking',
+    'delivery',
+    'notices',
+    'alerts',
+    'packing',
+    'remeasurements',
+    'costs',
+    'consols',
+    'finance',
+    'monitor',
+    'ops',
+    'staff',
+    'warehouse',
+    'credit',
+    'ledger',
+    'customs',
+    'queue',
+    'bulk',
+    'claims',
+  ].includes(requestedView || '');
+  return {
+    code,
+    practice: !code && params.get('practice') === '1',
+    view: code
+      ? 'scan'
+      : allowed && requestedView
+        ? requestedView
+        : 'dashboard',
+  };
+}
 export function WorkspaceApp({
   initialRole = 'admin',
   mobileApp = false,
@@ -62,7 +111,8 @@ export function WorkspaceApp({
   const { t: tr, locale } = useAppLocale();
   const { data, error, status, refresh, refreshing, updatedAt } =
     useWorkspace();
-  const [view, setView] = useState('dashboard'),
+  const [entry] = useState(initialRoute);
+  const [view, setView] = useState(entry.view),
     [entityId, setEntityId] = useState(''),
     [flightFilter, setFlightFilter] = useState(''),
     [customerMerchantFilter, setCustomerMerchantFilter] = useState(''),
@@ -74,54 +124,47 @@ export function WorkspaceApp({
     [noticeAlert, setNoticeAlert] = useState(''),
     [claiming, setClaiming] = useState<Order | null>(null),
     [failure, setFailure] = useState(''),
-    [demoConfirm, setDemoConfirm] = useState(false),
+    [practice, setPractice] = useState(entry.practice),
+    [preference, setPreference] = useState<{
+      key: string;
+      simple: boolean;
+    } | null>(null),
     [busy, setBusy] = useState(false),
-    [scan, setScan] = useState({ stage: 'pickup', hubId: '', code: '' });
-  useEffect(() => {
-    const code = new URLSearchParams(location.search).get('scan');
-    const requestedView = new URLSearchParams(location.search).get('view');
-    if (
-      [
-        'orders',
-        'billing',
-        'flights',
-        'flight-capacity',
-        'hardware',
-        'integrations',
-        'external-notices',
-        'account',
-        'customers',
-        'tracking',
-        'delivery',
-        'notices',
-        'alerts',
-        'packing',
-        'remeasurements',
-        'costs',
-        'consols',
-        'finance',
-        'monitor',
-        'ops',
-        'staff',
-        'warehouse',
-        'credit',
-        'ledger',
-        'customs',
-        'queue',
-        'bulk',
-        'claims',
-      ].includes(requestedView || '')
-    )
-      setView(requestedView!);
-    if (code) {
-      setScan({ stage: 'pickup', hubId: '', code });
-      setView('scan');
-    }
-  }, []);
+    [scan, setScan] = useState({
+      stage: 'pickup',
+      hubId: '',
+      code: entry.code,
+    });
+  function togglePractice(enabled: boolean) {
+    // Keep a reload in practice until the user explicitly returns to work.
+    const url = new URL(location.href);
+    if (enabled) {
+      url.searchParams.delete('scan');
+      url.searchParams.delete('view');
+      url.searchParams.set('practice', '1');
+    } else url.searchParams.delete('practice');
+    history.replaceState(history.state, '', url);
+    setPractice(enabled);
+  }
   const role =
     data?.member && supervisor(data.member)
       ? initialRole
       : data?.member.role || initialRole;
+  const modeKey = data ? 'dbm:simple:v1:' + data.member.id + ':' + role : '';
+  const canGuide = !!data && role === 'admin' && supervisor(data.member);
+  const canSimplify = canGuide || (role === 'merchant' && !mobileApp);
+  useEffect(() => {
+    if (!data || !canSimplify || practice) return;
+    try {
+      if (localStorage.getItem(modeKey) === null)
+        localStorage.setItem(
+          modeKey,
+          data.orders.some((o) => o.status === 'received') ? '0' : '1',
+        );
+    } catch {
+      /* Browsers can disable storage. */
+    }
+  }, [data, modeKey, canSimplify, practice]);
   if (!data) {
     if (error)
       return (
@@ -133,7 +176,7 @@ export function WorkspaceApp({
         />
       );
     return (
-      <WorkspaceShell role={initialRole} mobileApp={mobileApp}>
+      <WorkspaceShell role={initialRole} mobileApp={mobileApp} simple>
         <div className="page-heading">
           <div>
             <p className="eyebrow">{tr('업무 공간 연결')}</p>
@@ -149,6 +192,34 @@ export function WorkspaceApp({
       </WorkspaceShell>
     );
   }
+  if (practice)
+    return (
+      <Practice
+        key={data.member.id}
+        owner={data.member.id}
+        exit={() => togglePractice(false)}
+      />
+    );
+  function readSimple() {
+    if (preference?.key === modeKey) return preference.simple;
+    try {
+      const value = localStorage.getItem(modeKey);
+      if (value !== null) return value === '1';
+    } catch {
+      /* Private browsing may disable preferences. */
+    }
+    return !data?.orders.some((o) => o.status === 'received');
+  }
+  const simple = canSimplify && readSimple();
+  function changeSimple(value: boolean) {
+    setPreference({ key: modeKey, simple: value });
+    try {
+      localStorage.setItem(modeKey, value ? '1' : '0');
+    } catch {
+      /* Keep this tab usable. */
+    }
+  }
+  const guided = canGuide && simple;
   const partners = data.partners.filter((p) => p.kind === role && p.active),
     partner =
       partners.find((p) => p.id === (entityId || data.member.partnerId)) ||
@@ -177,7 +248,7 @@ export function WorkspaceApp({
   async function created(id: string) {
     setCreating(false);
     setSelected(id);
-    setView('orders');
+    setView(guided ? 'dashboard' : 'orders');
     await refresh();
   }
   const visibleView = !staffViewAllowed(data.member, view)
@@ -189,6 +260,8 @@ export function WorkspaceApp({
     <WorkspaceShell
       role={role}
       member={data.member}
+      simple={simple}
+      onSimple={canSimplify ? changeSimple : undefined}
       mobileApp={mobileApp}
       view={visibleView}
       onNavigate={navigate}
@@ -207,10 +280,10 @@ export function WorkspaceApp({
       )}
       {role === 'merchant' && !mobileApp && (
         <div className="merchant-app-entry">
-          <InstallApp role="merchant" />
-          <a className="text-button" href="/merchant/app">
+          <InstallApp role={role} />
+          <Link className="text-button" href="/merchant/app">
             {tr('휴대폰 앱 화면 열기 →')}
-          </a>
+          </Link>
         </div>
       )}
       {data.member.role === 'admin' && role !== 'admin' && (
@@ -318,25 +391,37 @@ export function WorkspaceApp({
           onClear={() => setNoticeAlert('')}
         />
       )}
-      {!data.hubs.length && data.member.role === 'admin' && (
-        <div className="setup-notice">
-          <div>
-            <strong>{tr('첫 출고를 준비해 볼까요?')}</strong>
-            <p>
-              {tr(
-                '입고지 등록 → 출고 업체·기사 등록 → 오더 접수 순서로 시작하세요.',
-              )}
-            </p>
-          </div>
-          <button className="btn small" onClick={() => navigate('hubs')}>
-            {tr('입고지 등록')}
-            <ArrowRight size={15} />
-          </button>
-          <button className="text-button" onClick={() => setDemoConfirm(true)}>
-            <FlaskConical size={15} />
-            {tr('예시 데이터로 체험')}
+      {guided && visibleView !== 'dashboard' && (
+        <div className="start-tools start-top">
+          <button type="button" onClick={() => navigate('dashboard')}>
+            ← {tr('입고까지 한 단계씩')}
           </button>
         </div>
+      )}
+      {visibleView === 'dashboard' && (
+        <>
+          <div className="start-tools start-top">
+            {canSimplify && (
+              <button type="button" onClick={() => changeSimple(!simple)}>
+                {simple ? tr('전체 메뉴') : tr('간단 메뉴')}
+              </button>
+            )}
+            {!guided && <PracticeButton onClick={() => togglePractice(true)} />}
+          </div>
+          {guided && (
+            <StartGuide
+              data={data}
+              refresh={refresh}
+              onPractice={() => togglePractice(true)}
+              onCreate={() => {
+                changeSimple(true);
+                setCreating(true);
+              }}
+              onOpen={setSelected}
+              onTeam={() => navigate('team')}
+            />
+          )}
+        </>
       )}
       {visibleView === 'dashboard' && role === 'driver' && (
         <DriverHome
@@ -348,7 +433,7 @@ export function WorkspaceApp({
           onNavigate={navigate}
         />
       )}
-      {visibleView === 'dashboard' && role !== 'driver' && (
+      {visibleView === 'dashboard' && role !== 'driver' && !guided && (
         <Overview
           orders={orders}
           hubs={data.hubs}
@@ -571,23 +656,28 @@ export function WorkspaceApp({
           </span>
         )}
         <span>
-          {data.local
-            ? tr('로컬 개발 계정 · 저장 데이터는 이 컴퓨터에 보관됩니다.')
-            : tr(
-                '서버에 저장됨 · PC와 휴대폰에서 같은 업무를 이어갈 수 있습니다.',
-              )}
+          {data.member.id === 'local-desktop' &&
+          data.member.email === 'owner@desktop.invalid'
+            ? tr('이 PC에만 저장됩니다.')
+            : data.local
+              ? tr('로컬 개발 계정 · 저장 데이터는 이 컴퓨터에 보관됩니다.')
+              : tr(
+                  '서버에 저장됨 · PC와 휴대폰에서 같은 업무를 이어갈 수 있습니다.',
+                )}
         </span>
         <button className="text-button" onClick={refresh} disabled={refreshing}>
           <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
           {tr('새로고침')}
         </button>
-        <a href="/signout-with-chatgpt?return_to=%2F" target="_top">
+        {/* Sign-out requires a full navigation to the authentication endpoint. */}
+        <a href={signOutUrl} target="_top">
           {tr('로그아웃')}
         </a>
       </div>
       {creating && (
         <OrderForm
           key="new-order"
+          simple={simple || (role === 'merchant' && mobileApp)}
           open
           data={data}
           merchantId={role === 'merchant' ? partner?.id : undefined}
@@ -645,28 +735,6 @@ export function WorkspaceApp({
           }}
         />
       )}
-      <Confirm
-        open={demoConfirm}
-        onClose={() => setDemoConfirm(false)}
-        busy={busy}
-        title={tr('가상 오더로 체험할까요?')}
-        description={tr(
-          '예시 입고지 2곳, 업체 2곳, 기사 2명과 가상 오더 8건을 저장합니다. 실제 주문과 혼동하지 않도록 샘플 이름으로 표시됩니다.',
-        )}
-        onConfirm={async () => {
-          setBusy(true);
-          try {
-            await post('/api/demo', {});
-            setDemoConfirm(false);
-            await refresh();
-          } catch (e) {
-            setFailure(message(e));
-            setDemoConfirm(false);
-          } finally {
-            setBusy(false);
-          }
-        }}
-      />
     </WorkspaceShell>
   );
 }

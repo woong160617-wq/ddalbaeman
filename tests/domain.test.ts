@@ -1,5 +1,6 @@
 import test from 'node:test';
 import './handover.test';
+import './start.test';
 import './weights.test';
 import './polling.test';
 import './ops11.test';
@@ -11,7 +12,7 @@ import { billingDate, billingPeriod } from '../domain/billing';
 import { charge } from '../domain/flights';
 import { readFileSync } from 'node:fs';
 import { trackingUrl } from '../domain/waybills/types';
-test('flight rates calculate kg, box and order totals in integer minor units', () => {
+void test('flight rates calculate kg, box and order totals in integer minor units', () => {
   assert.deepEqual(charge('kg', 125, 1.25, 2), {
     unit: 'kg',
     unitPrice: 125,
@@ -28,7 +29,7 @@ test('flight rates calculate kg, box and order totals in integer minor units', (
     '2026-09-05T15:00:00.000Z',
   );
 });
-test('driver and merchant install as distinct apps with real PNG icon dimensions', () => {
+void test('driver and merchant install as distinct apps with real PNG icon dimensions', () => {
   const driver = JSON.parse(readFileSync('public/driver.webmanifest', 'utf8'));
   const merchant = JSON.parse(
     readFileSync('public/merchant.webmanifest', 'utf8'),
@@ -46,7 +47,7 @@ test('driver and merchant install as distinct apps with real PNG icon dimensions
     }
   }
 });
-test('USD uses cents; VND uses whole dong and supports larger nominal values', () => {
+void test('USD uses cents; VND uses whole dong and supports larger nominal values', () => {
   assert.equal(toMinorUnits(19.9, 'USD'), 1990);
   assert.equal(formatMoney(1990, 'USD'), '19.90달러');
   assert.equal(toMinorUnits(25000000, 'VND'), 25000000);
@@ -56,7 +57,7 @@ test('USD uses cents; VND uses whole dong and supports larger nominal values', (
   assert.throws(() => toMinorUnits(NaN, 'USD'));
   assert.throws(() => toMinorUnits(1e13, 'VND'));
 });
-test('billing periods and calendar dates reject rollover and malformed values', () => {
+void test('billing periods and calendar dates reject rollover and malformed values', () => {
   assert.equal(billingDate('2028-02-29'), '2028-02-29');
   assert.equal(billingPeriod('2026-09'), '2026-09');
   for (const date of ['2026-02-29', '2026-02-30', '2026-13-01', 'not a date'])
@@ -64,14 +65,14 @@ test('billing periods and calendar dates reject rollover and malformed values', 
   for (const period of ['2026-00', '2026-13', '2026-9'])
     assert.throws(() => billingPeriod(period));
 });
-test('KRW and CNY retain integer minor units without silent conversion', () => {
+void test('KRW and CNY retain integer minor units without silent conversion', () => {
   assert.equal(toMinorUnits(19.9, 'CNY'), 1990);
   assert.equal(formatMoney(1990, 'CNY'), '19.90위안');
   assert.equal(toMinorUnits(30000, 'KRW'), 30000);
   assert.throws(() => toMinorUnits(19.999, 'CNY'));
   assert.throws(() => toMinorUnits(19.9, 'KRW'));
 });
-test('QR accepts box URL without relying on the URL origin and rejects bad codes', () => {
+void test('QR accepts box URL without relying on the URL origin and rejects bad codes', () => {
   const token = '12345678-1234-1234-1234-123456789abc';
   assert.deepEqual(parseQr(`https://example.test/?scan=DBM%3A${token}%3A2`), {
     token,
@@ -80,7 +81,7 @@ test('QR accepts box URL without relying on the URL origin and rejects bad codes
   for (const raw of ['', `DBM:${token}:0`, 'unrelated code'])
     assert.throws(() => parseQr(raw));
 });
-test('sticker receipts open protected tracking while carton stickers retain operational box identity', () => {
+void test('sticker receipts open protected tracking while carton stickers retain operational box identity', () => {
   const token = '12345678-1234-1234-1234-123456789abc';
   const receipt = trackingUrl('https://example.test', token);
   assert.equal(new URL(receipt).pathname, '/track');
@@ -92,7 +93,7 @@ test('sticker receipts open protected tracking while carton stickers retain oper
     parcel: 300,
   });
 });
-test('Korean and Chinese wall times round-trip independently of device timezone', () => {
+void test('Korean and Chinese wall times round-trip independently of device timezone', () => {
   assert.equal(
     toUtc('2026-09-05T22:00', 'Asia/Seoul'),
     '2026-09-05T13:00:00.000Z',
@@ -106,12 +107,12 @@ test('Korean and Chinese wall times round-trip independently of device timezone'
     '2026-09-05T22:00',
   );
 });
-test('completed and cancelled orders never appear overdue', () => {
+void test('completed and cancelled orders never appear overdue', () => {
   assert.equal(isLate({ status: 'received', deadline: '2020-01-01' }), false);
   assert.equal(isLate({ status: 'cancelled', deadline: '2020-01-01' }), false);
   assert.equal(isLate({ status: 'pending', deadline: '2020-01-01' }), true);
 });
-test('spreadsheet export neutralizes formulas and quotes cells', () => {
+void test('spreadsheet export neutralizes formulas and quotes cells', () => {
   assert.equal(csvCell('=HYPERLINK("x")'), '"\'=HYPERLINK(""x"")"');
   assert.equal(csvCell('a,b'), '"a,b"');
   assert.equal(csvCell('  +cmd'), '"\'  +cmd"');

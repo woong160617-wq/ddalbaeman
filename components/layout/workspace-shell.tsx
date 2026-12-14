@@ -77,6 +77,8 @@ export function WorkspaceShell({
   onNavigate,
   onRole,
   name = '관리자',
+  simple = false,
+  onSimple,
   mobileApp = false,
   member,
 }: {
@@ -86,6 +88,8 @@ export function WorkspaceShell({
   onNavigate?: (view: string) => void;
   onRole?: (role: string) => void;
   name?: string;
+  simple?: boolean;
+  onSimple?: (simple: boolean) => void;
   mobileApp?: boolean;
   member?: Member;
 }) {
@@ -107,7 +111,12 @@ export function WorkspaceShell({
     { id: 'merchant', label: tr('업주용'), icon: Factory },
     { id: 'driver', label: tr('기사용'), icon: Truck },
   ];
+  const basics =
+    role === 'merchant'
+      ? ['dashboard', 'orders', 'customers', 'packing', 'tracking', 'billing']
+      : ['dashboard', 'orders', 'scan', 'hubs', 'team', 'tracking'];
   const items = navigation
+    .filter((x) => !simple || basics.includes(x.id) || x.id === view)
     .filter((x) => !member || staffViewAllowed(member, x.id))
     .filter((x) =>
       role === 'admin'
@@ -176,15 +185,26 @@ export function WorkspaceShell({
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
-          <div className="sidebar-note">
-            <ScanLine size={22} />
-            <strong>{tr('붙이고, 스캔하고, 완료.')}</strong>
-            <p>
-              {tr('입고까지 이어지는')}
-              <br />
-              {tr('하나의 QR 오더')}
-            </p>
-          </div>
+          {onSimple && (
+            <button
+              className="start-menu-switch"
+              onClick={() => onSimple(!simple)}
+            >
+              {simple ? tr('전체 메뉴') : tr('간단 메뉴')}
+              <ChevronRight size={17} />
+            </button>
+          )}
+          {!simple && (
+            <div className="sidebar-note">
+              <ScanLine size={22} />
+              <strong>{tr('붙이고, 스캔하고, 완료.')}</strong>
+              <p>
+                {tr('입고까지 이어지는')}
+                <br />
+                {tr('하나의 QR 오더')}
+              </p>
+            </div>
+          )}
         </SidebarContent>
         <SidebarFooter className="sidebar-footer">
           <span className="status-dot" />

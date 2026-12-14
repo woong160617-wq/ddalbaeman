@@ -193,17 +193,21 @@ if (process.argv.includes('--restore')) {
       const headers = { cookie: first.headers.get('set-cookie').split(';')[0] };
       for (const url of [
         '/welcome',
+        '/?practice=1',
         '/',
         '/favicon.svg',
         '/api/workspace?compact=1',
       ]) {
         const response = await fetch(origin + url, { headers });
         if (!response.ok) throw Error(url + ' ' + response.status);
-        if (
-          url.includes('workspace') &&
-          (await response.json()).member.role !== 'admin'
-        )
-          throw Error('No owner');
+        if (url === '/welcome' && !(await response.text()).includes('/?practice=1'))
+          throw Error('Missing practice shortcut');
+        if (url.includes('workspace')) {
+          const {member} = await response.json();
+          if (member.role !== 'admin' || member.staffProfile !== 'owner' ||
+            member.id !== 'local-desktop' || member.email !== 'owner@desktop.invalid')
+            throw Error('No desktop owner');
+        }
       }
       if ((await fetch(origin + '/api/workspace')).status !== 401)
         throw Error('Unauthenticated workspace');

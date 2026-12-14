@@ -9,6 +9,7 @@ import {
 import type { Order, Workspace } from '../domain/types';
 import { OrderActions } from '../features/orders/order-actions';
 import { HandoverPanel } from '../features/orders/handover-panel';
+import { StartGuide, PracticeView } from '../features/start/guide';
 import { Overview } from '../features/dashboard/overview';
 import { loadMessages, locales, type Locale } from '../domain/i18n/locales';
 import { createTranslator } from '../domain/i18n/translate';
@@ -234,3 +235,76 @@ void test('partial pickup allows receipt by warehouse only for boxes in custody'
   assert.match(render('dispatch', 0), /QR 인수 스캔/);
   assert.doesNotMatch(render('accounting', 0), /QR 인수 스캔|QR 입고 검수/);
 });
+
+for (const code of codes) {
+  void test(`${code}: practice and live work stay separate, with a compact menu and a way back`, async () => {
+    const messages = await loadMessages(code);
+    const t = createTranslator(messages);
+    const data: Workspace = {
+      member: {
+        role: 'admin',
+        staffProfile: 'owner',
+        id: 'M',
+        active: 1,
+        partnerId: null,
+        name: 'Test',
+        email: 'owner@example.invalid',
+      },
+      orders: [],
+      hubs: [],
+      members: [],
+      partners: [],
+      customers: [],
+      local: false,
+    };
+    const html = renderToStaticMarkup(
+      <LocaleProvider initialLocale={code} initialMessages={messages}>
+        <WorkspaceShell member={data.member} name="Test" simple onSimple={noOp}>
+          <StartGuide
+            data={data}
+            onCreate={noOp}
+            onOpen={noOp}
+            refresh={async () => {}}
+            onPractice={noOp}
+            onTeam={noOp}
+          />
+        </WorkspaceShell>
+      </LocaleProvider>,
+    );
+    for (const key of [
+      '실제 업무',
+      '입고지 등록',
+      '입고까지 한 단계씩',
+      '전체 메뉴',
+      '저장 없이 한 건 연습',
+      'QR 스캔 · 입고',
+    ])
+      assert.ok(html.includes(escape(t(key))), code + ' ' + key);
+    assert.ok(!html.includes(escape(t('월 마감 · 조정·환불 전표'))));
+    assert.ok(!html.includes(escape(t('예시 데이터로 체험'))));
+    assert.equal((html.match(/aria-current="step"/g) || []).length, 1);
+    for (let step = 0; step <= 7; step++) {
+      const practice = renderToStaticMarkup(
+        <LocaleProvider initialLocale={code} initialMessages={messages}>
+          <PracticeView
+            state={{ step, mask: step === 5 ? 1 : 0 }}
+            onMove={noOp}
+            onExit={noOp}
+          />
+        </LocaleProvider>,
+      );
+      assert.ok(practice.includes(escape(t('연습 나가기'))));
+      assert.ok(!practice.includes('<form'));
+      assert.ok(!practice.includes(escape(t('실제 업무'))));
+      if (step === 5)
+        assert.match(practice, /class="practice-boxes"><button[^>]*disabled/);
+      if (step === 7)
+        assert.ok(practice.includes(escape(t('업무 화면으로 돌아가기'))));
+      if (code !== 'ko')
+        assert.doesNotMatch(
+          practice.replace(/<select[\s\S]*?<\/select>/g, ''),
+          /[가-힣]/,
+        );
+    }
+  });
+}
