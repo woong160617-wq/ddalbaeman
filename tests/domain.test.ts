@@ -1,5 +1,6 @@
 import test from 'node:test';
 import './handover.test';
+import './dispatch.test';
 import './start.test';
 import './robots.test';
 import './trade.test';

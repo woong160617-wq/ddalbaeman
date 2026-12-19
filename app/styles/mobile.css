@@ -286,6 +286,20 @@
   margin: 10px 0;
   line-height: 1.5;
 }
+.offer-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.offer-reasons :is(b, span) {
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 13px;
+}
+.offer-reasons b {
+  color: var(--primary);
+}
 .driver-deadline {
   display: flex;
   flex-direction: column;

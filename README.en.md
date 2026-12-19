@@ -17,11 +17,11 @@ Ddalbaeman helps senders, drivers and warehouses track each box from pickup to a
 
 [Scanners, scales, labels and optional GPS](docs/field-kit.md#english) · [Vendor templates, customs and tax reviews](docs/trade-workflow.md#english)
 
-Select domestic delivery or a route between China, Korea and the US. International drafts appear after the customer saves the dedicated workbook and the driver collects every box. Review limited HS suggestions and download invoice, packing and country worksheets together. Settlements support monthly customer invoices and selected filing periods, including standard quarters for California and New York. Official issuance, filing and payments are separate. Back up existing servers and apply pending migrations through 0029.
+Select domestic delivery or a route between China, Korea and the US. International drafts appear after the customer saves the dedicated workbook and the driver collects every box. Review limited HS suggestions and download invoice, packing and country worksheets together. Settlements support monthly customer invoices and selected filing periods, including standard quarters for California and New York. Official issuance, filing and payments are separate. Back up existing servers and apply pending migrations through 0030.
 
 ## What you can do
 
-- Drivers can choose one or two jobs per day at `/driver` and accept jobs manually. Check the fee with the dispatcher if no estimate is shown.
+- Drivers can choose one or two jobs per day at `/driver` and accept jobs manually. After choosing how they travel (on foot, public transport, bicycle and so on), jobs they can carry in one trip are recommended first. Check the fee with the dispatcher if no estimate is shown. [Ranking rules and research notes, in Korean](docs/dispatch-matching.md)
 - Hosts can offer a spare room or other space at `/share`. Set hours and capacity, get approval, scan incoming boxes and release capacity after physical handover. Host fees require separate arrangements.
 - Administrators and dispatchers can open **Robot delivery simulator → Auto-assign a robot**. Confirm two boxes and enter the practice code after arrival in about 15 seconds. [Try a blocked route or human takeover](docs/robot-delivery.md#english). Simulations keep a separate log, leave live orders and charges unchanged and send no device commands.
 

@@ -6,6 +6,7 @@ import type { Order, Hub, Partner } from '@/domain/types';
 import { deadlineLabel, formatTime } from '@/domain/orders';
 import { formatMoney } from '@/domain/money';
 import { jobsLeft } from '@/domain/sharing';
+import { blockedText, rankOffers, reasonText } from '@/domain/dispatch';
 import { mapLink } from '@/domain/maps';
 import { Empty } from '@/components/shared/controls';
 import { StatusBadge } from '@/features/orders/status-badge';
@@ -39,15 +40,27 @@ export function DriverHome({
         !['received', 'cancelled'].includes(o.status),
     )
     .sort((a, b) => a.deadline.localeCompare(b.deadline));
-  const offers = orders
-    .filter(
-      (o) =>
-        o.status === 'pending' &&
-        (!partner || (partner.available && jobsLeft(partner) !== 0)) &&
-        Date.parse(o.deadline) > clock &&
-        !['cancelled', 'departed'].includes(o.flight?.status || ''),
-    )
-    .sort((a, b) => a.deadline.localeCompare(b.deadline));
+  const openJobs = orders.filter(
+    (o) =>
+      o.status === 'pending' &&
+      (!partner || (partner.available && jobsLeft(partner) !== 0)) &&
+      Date.parse(o.deadline) > clock &&
+      !['cancelled', 'departed'].includes(o.flight?.status || ''),
+  );
+  // Jobs that suit this courier come first; the rest stay visible with the reason.
+  const ranked = partner
+    ? rankOffers({
+        driver: partner,
+        offers: openJobs,
+        orders,
+        now: clock,
+        jobsLeft: jobsLeft(partner),
+      })
+    : [];
+  const fit = new Map(ranked.map((r) => [r.order.id, r]));
+  const offers = partner
+    ? ranked.map((r) => r.order)
+    : openJobs.sort((a, b) => a.deadline.localeCompare(b.deadline));
   const choosing = showOffers || !active.length;
   const tasks = choosing
     ? offers.filter(
@@ -116,6 +129,11 @@ export function DriverHome({
         </div>
       )}
       <h2>{choosing ? tr('배차 가능한 오더') : tr('진행 중인 운송')}</h2>
+      {choosing && !!partner && (
+        <p>
+          {tr('내 이동 수단과 진행 중인 픽업에 맞는 일감부터 보여 줍니다.')}
+        </p>
+      )}
       {choosing && (
         <div className="button-row wrap">
           {[
@@ -164,6 +182,15 @@ export function DriverHome({
               )}
             </div>
           )}
+          {choosing &&
+            (fit.get(o.id)?.pick || !!fit.get(o.id)?.reasons.length) && (
+              <p className="offer-reasons">
+                {fit.get(o.id)!.pick && <b>{tr('추천')}</b>}
+                {fit.get(o.id)!.reasons.map((r) => (
+                  <span key={r}>{tr(reasonText[r])}</span>
+                ))}
+              </p>
+            )}
           {choosing && (
             <p>
               {tr('픽업 준비')} ·{' '}
@@ -192,8 +219,14 @@ export function DriverHome({
               </strong>
             </p>
           )}
+          {choosing && !!fit.get(o.id)?.blocked && (
+            <p className="accent-text">
+              {tr(blockedText[fit.get(o.id)!.blocked as 'boxes' | 'weight'])}
+            </p>
+          )}
           <button
             className="btn primary"
+            disabled={choosing && !!fit.get(o.id)?.blocked}
             onClick={() => (o.status === 'pending' ? onClaim(o) : onOpen(o.id))}
           >
             {o.status === 'pending' ? tr('배차받기') : tr('운송 계속하기')}

@@ -18,7 +18,7 @@ Windows 64비트용 ZIP을 모두 풀고 Start.cmd를 두 번 누르세요. 브�
 
 ## 2. 외부 서버에서 함께 쓰기
 
-서버용 소스 ZIP은 서버 관리자에게 전달하세요. 내 PC의 주문은 들어 있지 않습니다. PC 버전을 인터넷에 노출하지 마세요. 서버 관리자는 아래 설치 문서에 따라 로그인과 저장소를 연결한 뒤 사용자에게 접속 주소를 안내합니다. 기존 서버는 백업 후 통관 초안과 위치 공유를 추가하는 0029_trip_locations.sql까지 미적용 마이그레이션을 순서대로 적용하세요.
+서버용 소스 ZIP은 서버 관리자에게 전달하세요. 내 PC의 주문은 들어 있지 않습니다. PC 버전을 인터넷에 노출하지 마세요. 서버 관리자는 아래 설치 문서에 따라 로그인과 저장소를 연결한 뒤 사용자에게 접속 주소를 안내합니다. 기존 서버는 백업 후 기사 이동 수단을 추가하는 0030_carry_mode.sql까지 미적용 마이그레이션을 순서대로 적용하세요.
 
 [서버 관리자 안내](local-setup.md) · [박스 인계 예시](handover.md)
 
@@ -54,7 +54,7 @@ Windows 64비트용 ZIP을 모두 풀고 Start.cmd를 두 번 누르세요. 브�
 
 兼职司机可在司机首页选择每天 1 单或 2 单并切换为出车状态。此模式关闭自动派单，进行中的订单和今天接单并完成的订单都计入限额。未显示报酬时，请在接单前与管理员确认。
 
-登录后在注册页选择“提供我的场地作为集货点”或打开 /share。每个账户可申请一个闲置场地或住宅，填写每日营业时间和可存放箱数。公开名称和区域不能含详细地址或电话。管理员批准后即可预约。订单提交时占用容量，暂停预约不影响已有订单。仅对司机已取件的箱子逐箱扫码入库。全部实际出库后点击“确认出库”释放容量。漏确认时由管理员核实并填写原因。不自动发放场地费用。单机试用会保存此处的操作，请使用虚拟资料。服务器升级前先备份，并按顺序执行至 0029_trip_locations.sql。
+登录后在注册页选择“提供我的场地作为集货点”或打开 /share。每个账户可申请一个闲置场地或住宅，填写每日营业时间和可存放箱数。公开名称和区域不能含详细地址或电话。管理员批准后即可预约。订单提交时占用容量，暂停预约不影响已有订单。仅对司机已取件的箱子逐箱扫码入库。全部实际出库后点击“确认出库”释放容量。漏确认时由管理员核实并填写原因。不自动发放场地费用。单机试用会保存此处的操作，请使用虚拟资料。服务器升级前先备份，并按顺序执行至 0030_carry_mode.sql。
 
 管理员或调度员点击“机器人配送模拟”，保留模拟订单和正常运行，点击“自动分配机器人”。逐箱确认装载后约 15 秒到达，输入屏幕上的 6 位练习码并点击“确认交接”。模拟路线受阻时可以转人工处理。记录单独保存，不会控制设备、给司机派单或更改正式订单及对账数据。
 
@@ -71,7 +71,7 @@ Choose “Practice one order without saving” first. Tap both boxes at pickup. 
 
 Drivers can select 1 or 2 jobs per day and go online. This turns off automatic assignment. Ongoing jobs and jobs accepted and completed today count toward the limit in the hub's time zone. Confirm pay with the dispatcher before accepting if no estimate is shown.
 
-Sign in and choose “Offer my space for parcels” at signup or open /share. Apply for one space per account, with daily hours and box capacity. Keep addresses and phone numbers out of the public name and area. A separate manager approves server applications. The PC trial allows self-approval and saves these changes, so use fictional details. Upgrade servers by backing up first and applying migrations through 0029_trip_locations.sql.
+Sign in and choose “Offer my space for parcels” at signup or open /share. Apply for one space per account, with daily hours and box capacity. Keep addresses and phone numbers out of the public name and area. A separate manager approves server applications. The PC trial allows self-approval and saves these changes, so use fictional details. Upgrade servers by backing up first and applying migrations through 0030_carry_mode.sql.
 
 Orders reserve space immediately. Pausing bookings preserves existing orders. Scan each box after driver pickup. Confirm handover only when all boxes have physically left. A manager can record a missed confirmation with a reason. Host fees are not paid automatically.
 

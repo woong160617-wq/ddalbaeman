@@ -27,6 +27,7 @@ export interface Partner {
   vehicle: string;
   capacity: number;
   dailyLimit?: number;
+  mode?: string;
   todayJobs?: number;
   available: number;
   active: number;

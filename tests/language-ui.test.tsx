@@ -12,6 +12,8 @@ import { HandoverPanel } from '../features/orders/handover-panel';
 import { StartGuide, PracticeView } from '../features/start/guide';
 import { FleetView } from '../features/robots/board';
 import { DriverLimit } from '../features/sharing/driver-limit';
+import { DriverHome } from '../features/mobile/driver-home';
+import { blockedText, carryLabels } from '../domain/dispatch';
 import { SpaceForm } from '../features/sharing/portal';
 import { Overview } from '../features/dashboard/overview';
 import { loadMessages, locales, type Locale } from '../domain/i18n/locales';
@@ -61,6 +63,87 @@ for (const code of codes) {
     if (code !== 'ko')
       assert.doesNotMatch(
         html.replace(/<select[^>]*id="app-language"[\s\S]*?<\/select>/g, ''),
+        /[가-힣]/,
+      );
+  });
+  void test(`${code}: open jobs say why they suit the courier or cannot be carried`, async () => {
+    const messages = await loadMessages(code),
+      tr = createTranslator(messages);
+    const partner = {
+      id: 'D',
+      kind: 'driver' as const,
+      name: 'D',
+      phone: '',
+      address: '',
+      hubId: 'H',
+      vehicle: '',
+      capacity: 5,
+      active: 1,
+      available: 1,
+      dailyLimit: 0,
+      todayJobs: 0,
+      mode: 'walk',
+    };
+    const job = (id: string, weight: number): Order => ({
+      id,
+      reference: id,
+      merchantId: id,
+      merchantName: 'Sender ' + id,
+      customerName: '',
+      customerPhone: '',
+      customerAddress: '',
+      pickupAddress: '',
+      pickupPhone: '',
+      hubId: 'H',
+      driverId: null,
+      status: 'pending',
+      resumeStatus: null,
+      boxes: 1,
+      weight,
+      items: 'Parts',
+      notes: '',
+      deadline: new Date(Date.now() + 3600000).toISOString(),
+      pickupAt: new Date(Date.now() - 60000).toISOString(),
+      fee: 0,
+      currency: 'KRW',
+      qrToken: '',
+      createdAt: new Date(Date.now() - 600000).toISOString(),
+      updatedAt: '',
+      pickedCount: 0,
+      receivedCount: 0,
+      issue: '',
+      lastMutation: '',
+    });
+    const html = renderToStaticMarkup(
+      <LocaleProvider initialLocale={code} initialMessages={messages}>
+        <DriverLimit partner={partner} refresh={async () => {}} />
+        <DriverHome
+          orders={[job('heavy', 30), job('light', 2)]}
+          hubs={[]}
+          partner={partner}
+          onOpen={noOp}
+          onClaim={noOp}
+          onNavigate={noOp}
+        />
+      </LocaleProvider>,
+    );
+    for (const label of [
+      '어떻게 이동하나요?',
+      ...Object.values(carryLabels),
+      '추천',
+      '지금 픽업 가능',
+      '마감 임박',
+      '가벼운 짐',
+      blockedText.weight,
+    ])
+      assert.ok(html.includes(escape(tr(label))), label);
+    // The job that fits is listed first and can be accepted; the heavy one cannot.
+    assert.ok(html.indexOf('Sender light') < html.indexOf('Sender heavy'));
+    assert.equal(html.match(/<button[^>]*disabled=""/g)?.length, 1);
+    assert.match(html, /aria-pressed="true"[^>]*>[^<]*<\/button>/);
+    if (code !== 'ko')
+      assert.doesNotMatch(
+        html.replace(/<select[\s\S]*?<\/select>/g, ''),
         /[가-힣]/,
       );
   });

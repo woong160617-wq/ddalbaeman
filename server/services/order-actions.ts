@@ -1,6 +1,15 @@
 import type { Member, Order, Partner } from '@/domain/types';
 import { localInput } from '@/domain/orders';
 import { staffTask } from '@/domain/staff';
+import {
+  blocked,
+  blockedText,
+  carryLimits,
+  carryMode,
+  carryRoom,
+  chooseDriver,
+  type DriverLoad,
+} from '@/domain/dispatch';
 import { ensure, text, date } from '@/domain/validation';
 import { admin, canOperate, ownOrder } from '../auth';
 import { database, first, all, id, now, statement } from '../db';
@@ -88,6 +97,25 @@ async function assign(
     Date.parse(order.deadline) > Date.now(),
     '마감시간이 지났습니다. 관리자가 시간을 변경해야 합니다.',
   );
+  // A manager who assigns by hand has seen the load; a courier's own claim and
+  // automatic assignment also respect what the courier's way of moving can carry.
+  const limit =
+    member.role === 'admin' && !automatic
+      ? null
+      : carryLimits[carryMode(driver.mode) || 'car'];
+  const held = await first<{ boxes: number; weight: number }>(
+    "SELECT COALESCE(SUM(boxes),0) boxes,COALESCE(SUM(weight),0) weight FROM orders WHERE driverId=? AND id<>? AND status IN ('assigned','picked_up','arrived','issue')",
+    driverId,
+    order.id,
+  );
+  const stop = blocked(
+    order,
+    carryRoom(
+      { capacity: driver.capacity, mode: limit ? driver.mode : '' },
+      held || { boxes: 0, weight: 0 },
+    ),
+  );
+  ensure(!stop, stop ? blockedText[stop] : '', 409);
   if (eta) {
     ensure(
       eta > now() && eta <= order.deadline && eta >= order.pickupAt,
@@ -116,8 +144,14 @@ async function assign(
     },
     '기사 배차',
     `${driver.name}${eta ? ' · 예상 입고 ' + eta : ''}`,
-    `EXISTS (SELECT 1 FROM partners p WHERE p.id=? AND p.active=1 AND p.available=1 AND p.hubId=orders.hubId ${automatic ? 'AND p.dailyLimit=0' : ''} AND p.capacity>=orders.boxes+COALESCE((SELECT SUM(o.boxes) FROM orders o WHERE o.driverId=p.id AND o.id<>orders.id AND o.status IN ('assigned','picked_up','arrived','issue')),0))`,
-    [driverId],
+    `EXISTS (SELECT 1 FROM partners p WHERE p.id=? AND p.active=1 AND p.available=1 AND p.hubId=orders.hubId ${automatic ? 'AND p.dailyLimit=0' : ''} AND MIN(p.capacity,?)>=orders.boxes+COALESCE((SELECT SUM(o.boxes) FROM orders o WHERE o.driverId=p.id AND o.id<>orders.id AND o.status IN ('assigned','picked_up','arrived','issue')),0)
+      AND (? IS NULL OR ?*1000>=ROUND((orders.weight+COALESCE((SELECT SUM(o.weight) FROM orders o WHERE o.driverId=p.id AND o.id<>orders.id AND o.status IN ('assigned','picked_up','arrived','issue')),0))*1000)))`,
+    [
+      driverId,
+      limit?.boxes ?? driver.capacity,
+      limit?.kg ?? null,
+      limit?.kg ?? null,
+    ],
   );
 }
 export async function orderAction(
@@ -158,16 +192,25 @@ export async function orderAction(
   }
   if (action === 'autoAssign') {
     admin(member);
-    const drivers = await all<Partner>(
-      `SELECT p.* FROM partners p WHERE p.kind='driver' AND p.dailyLimit=0 AND p.active=1 AND p.available=1 AND p.hubId=? AND p.capacity>=?+COALESCE((SELECT SUM(boxes) FROM orders WHERE driverId=p.id AND status IN ('assigned','picked_up','arrived','issue')),0) ORDER BY (SELECT COUNT(*) FROM orders WHERE driverId=p.id AND status IN ('assigned','picked_up','arrived','issue')),p.id`,
-      order.hubId,
-      order.boxes,
+    // One trip for several orders first, then the courier left with most room.
+    const driver = chooseDriver(
+      order,
+      await all<DriverLoad>(
+        `SELECT p.id,p.capacity,p.mode,COALESCE(SUM(o.boxes),0) boxes,COALESCE(SUM(o.weight),0) weight,COUNT(o.id) jobs,
+         COALESCE(SUM(o.status='assigned' AND o.pickedCount<o.boxes AND o.merchantId=? AND o.pickupAddress=?),0) samePickup
+         FROM partners p LEFT JOIN orders o ON o.driverId=p.id AND o.id<>? AND o.status IN ('assigned','picked_up','arrived','issue')
+         WHERE p.kind='driver' AND p.dailyLimit=0 AND p.active=1 AND p.available=1 AND p.hubId=? GROUP BY p.id`,
+        order.merchantId,
+        order.pickupAddress,
+        order.id,
+        order.hubId,
+      ),
     );
     ensure(
-      drivers.length,
+      driver,
       '같은 입고지에서 물량을 실을 수 있는 운행 중 기사가 없습니다.',
     );
-    return assign(member, order, drivers[0].id, undefined, true);
+    return assign(member, order, driver.id, undefined, true);
   }
   ownOrder(member, order);
   if (action === 'cancel') {

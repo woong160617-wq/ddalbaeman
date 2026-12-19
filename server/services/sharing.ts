@@ -4,6 +4,7 @@ import { ensure, number, phone, text } from '@/domain/validation';
 import { supervisor } from '@/domain/staff';
 import type { SharedSpace, Reservation, ShareView } from '@/domain/sharing';
 import { receiveAtSpace } from './scanning';
+import { carryMode } from '@/domain/dispatch';
 
 const fields = `s.id,s.name,s.area,s.kind,s.address,s.phone,s.opens,s.closes,s.timezone,s.status,s.revision,s.reviewNote,s.accepting,s.capacity,
  COALESCE((SELECT sum(r.boxes) FROM space_reservations r WHERE r.spaceId=s.id AND r.releasedAt IS NULL),0) reserved`;
@@ -66,6 +67,25 @@ export async function changeSharing(data: Record<string, unknown>) {
     ).run();
     ensure(result.meta.changes === 1, '운행 가능한 기사를 선택하세요.', 409);
     return { limit };
+  }
+  if (action === 'mode') {
+    ensure(
+      manager ||
+        (member?.role === 'driver' &&
+          member.partnerId &&
+          (data.driverId === undefined || data.driverId === member.partnerId)),
+      '기사만 직접 배차받을 수 있습니다.',
+      403,
+    );
+    const mode = carryMode(data.mode);
+    ensure(mode === data.mode, '이동 수단을 선택하세요.');
+    const result = await statement(
+      "UPDATE partners SET mode=? WHERE id=? AND kind='driver' AND active=1",
+      mode,
+      manager ? text(data.driverId, '기사') : member!.partnerId,
+    ).run();
+    ensure(result.meta.changes === 1, '운행 가능한 기사를 선택하세요.', 409);
+    return { mode };
   }
   if (action === 'apply') {
     const name = text(data.name, '입고지명', 60),

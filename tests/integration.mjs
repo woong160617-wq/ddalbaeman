@@ -640,6 +640,7 @@ try {
   assertions += await testIntegrations20({ request, mf, db, base, hub, users });
   assertions += await testAbout({ mf });
   await testSharing({ request, db, base, join });
+  await testDispatch({ request, base, join });
   await testRobots({ request, db, base });
   await testTrade({ request, db, base, hub, mf, users, join });
   assertions += await testLanguagePages({ mf });
@@ -676,6 +677,7 @@ try {
 import { testTrade } from './trade.integration.mjs';
 import { testRobots } from './robots.integration.mjs';
 import { testSharing } from './sharing.integration.mjs';
+import { testDispatch } from './dispatch.integration.mjs';
 import { testTariffs } from './tariffs.integration.mjs';
 import { testLedger15 } from './ledger15.integration.mjs';
 import { testCustoms16 } from './customs16.integration.mjs';

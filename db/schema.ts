@@ -70,6 +70,8 @@ export const partners = sqliteTable(
     vehicle: text().notNull().default(''),
     capacity: integer().notNull().default(100),
     dailyLimit: integer().notNull().default(0),
+    // How the courier moves: '', walk, transit, bike, motorbike or car (domain/dispatch).
+    mode: text().notNull().default(''),
     available: integer().notNull().default(1),
     active: integer().notNull().default(1),
   },
