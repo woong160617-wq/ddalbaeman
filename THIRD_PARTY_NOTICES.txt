@@ -11717,7 +11717,7 @@ POSSIBILITY OF SUCH DAMAGE.
 
 
 ========================================================================
-semver@7.8.5
+semver@7.8.6
 License: ISC
 Lockfile path: node_modules/conf/node_modules/semver
 
@@ -20039,7 +20039,7 @@ SOFTWARE.
 
 
 ========================================================================
-semver@6.3.1
+semver@6.3.2
 License: ISC
 Lockfile path: node_modules/semver
 
