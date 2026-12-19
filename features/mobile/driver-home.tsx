@@ -6,7 +6,14 @@ import type { Order, Hub, Partner } from '@/domain/types';
 import { deadlineLabel, formatTime } from '@/domain/orders';
 import { formatMoney } from '@/domain/money';
 import { jobsLeft } from '@/domain/sharing';
-import { blockedText, rankOffers, reasonText } from '@/domain/dispatch';
+import {
+  blockedText,
+  place,
+  rankOffers,
+  reasonText,
+  type Place,
+} from '@/domain/dispatch';
+import { locate } from '@/features/admin/place-field';
 import { mapLink } from '@/domain/maps';
 import { Empty } from '@/components/shared/controls';
 import { StatusBadge } from '@/features/orders/status-badge';
@@ -29,6 +36,9 @@ export function DriverHome({
   const [windowMinutes, setWindowMinutes] = useState(0);
   const [showOffers, setShowOffers] = useState(false);
   const [clock, setClock] = useState(() => Date.now());
+  // The courier's position is used for ordering on this phone only.
+  const [here, setHere] = useState<Place | null>(null),
+    [locating, setLocating] = useState<'' | 'busy' | 'failed'>('');
   useEffect(() => {
     const timer = setInterval(() => setClock(Date.now()), 30000);
     return () => clearInterval(timer);
@@ -40,6 +50,7 @@ export function DriverHome({
         !['received', 'cancelled'].includes(o.status),
     )
     .sort((a, b) => a.deadline.localeCompare(b.deadline));
+  const home = hubs.find((h) => h.id === partner?.hubId);
   const openJobs = orders.filter(
     (o) =>
       o.status === 'pending' &&
@@ -55,6 +66,8 @@ export function DriverHome({
         orders,
         now: clock,
         jobsLeft: jobsLeft(partner),
+        from: here,
+        hub: place(home?.lat, home?.lon),
       })
     : [];
   const fit = new Map(ranked.map((r) => [r.order.id, r]));
@@ -134,6 +147,32 @@ export function DriverHome({
           {tr('내 이동 수단과 진행 중인 픽업에 맞는 일감부터 보여 줍니다.')}
         </p>
       )}
+      {choosing && !!partner && (
+        <div className="near-jobs">
+          <button
+            className={here ? 'btn primary' : 'btn'}
+            aria-pressed={!!here}
+            disabled={locating === 'busy'}
+            onClick={async () => {
+              if (here) return setHere(null);
+              setLocating('busy');
+              const spot = await locate();
+              setHere(spot);
+              setLocating(spot ? '' : 'failed');
+            }}
+          >
+            <MapPin size={17} />
+            {tr('내 위치에서 가까운 일감부터 보기')}
+          </button>
+          <small>
+            {locating === 'failed'
+              ? tr(
+                  '위치를 가져오지 못했습니다. 브라우저의 위치 권한을 확인하세요.',
+                )
+              : tr('내 위치는 이 휴대폰 안에서만 쓰고 서버로 보내지 않습니다.')}
+          </small>
+        </div>
+      )}
       {choosing && (
         <div className="button-row wrap">
           {[
@@ -189,6 +228,26 @@ export function DriverHome({
                 {fit.get(o.id)!.reasons.map((r) => (
                   <span key={r}>{tr(reasonText[r])}</span>
                 ))}
+              </p>
+            )}
+          {choosing && !!o.pickupArea && (
+            <p>
+              <MapPin size={15} /> {tr('픽업 동네')} · {o.pickupArea}
+              {typeof fit.get(o.id)?.km === 'number' &&
+                ' · ' +
+                  tr('약 {0}km 이동', {
+                    0: Math.max(1, Math.round(fit.get(o.id)!.km!)),
+                  })}
+            </p>
+          )}
+          {choosing &&
+            !o.pickupArea &&
+            typeof fit.get(o.id)?.km === 'number' && (
+              <p>
+                <MapPin size={15} />{' '}
+                {tr('약 {0}km 이동', {
+                  0: Math.max(1, Math.round(fit.get(o.id)!.km!)),
+                })}
               </p>
             )}
           {choosing && (

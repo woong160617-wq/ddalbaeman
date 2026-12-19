@@ -3,6 +3,15 @@ import {env} from 'cloudflare:workers';
 import { ensure, text, phone, number } from '@/domain/validation';
 import { admin } from '../auth';
 import { all, first, id, now, statement, database } from '../db';
+import { coarse, place } from '@/domain/dispatch';
+// Optional coarse position: both numbers or neither, kept on a 0.01 degree grid.
+function spot(data: Record<string, unknown>): [number, number] | [null, null] {
+  if ((data.lat ?? null) === null && (data.lon ?? null) === null)
+    return [null, null];
+  const p = place(data.lat, data.lon);
+  ensure(p, '위치 좌표를 확인하세요.');
+  return [coarse(p.lat), coarse(p.lon)];
+}
 export async function saveHub(member: Member, data: Record<string, unknown>) {
   admin(member);
   const hubId = typeof data.id === 'string' ? data.id : id();
@@ -20,7 +29,7 @@ export async function saveHub(member: Member, data: Record<string, unknown>) {
   const kind = data.kind ?? null;
   ensure(kind === null || kind === 'warehouse' || kind === 'space' || kind === 'home', '집하지 유형을 확인하세요.');
   await statement(
-    `INSERT INTO hubs (id,name,company,address,phone,cutoff,timezone,active,kind) VALUES (?,?,?,?,?,?,?,?,COALESCE(?,'warehouse')) ON CONFLICT(id) DO UPDATE SET kind=COALESCE(?,hubs.kind),name=excluded.name,company=excluded.company,address=excluded.address,phone=excluded.phone,cutoff=excluded.cutoff,timezone=excluded.timezone,active=excluded.active`,
+    `INSERT INTO hubs (id,name,company,address,phone,cutoff,timezone,active,kind,lat,lon) VALUES (?,?,?,?,?,?,?,?,COALESCE(?,'warehouse'),?,?) ON CONFLICT(id) DO UPDATE SET kind=COALESCE(?,hubs.kind),name=excluded.name,company=excluded.company,address=excluded.address,phone=excluded.phone,cutoff=excluded.cutoff,timezone=excluded.timezone,active=excluded.active,lat=excluded.lat,lon=excluded.lon`,
     hubId,
     text(data.name, '입고지명', 100),
     text(data.company, '특송회사', 100),
@@ -29,7 +38,9 @@ export async function saveHub(member: Member, data: Record<string, unknown>) {
     cutoff,
     zone,
     data.active === false ? 0 : 1,
-    kind, kind,
+    kind,
+    ...spot(data),
+    kind,
   ).run();
   return { id: hubId };
 }
@@ -82,18 +93,34 @@ export async function savePartner(
       '진행 중인 오더를 완료하거나 재배차한 뒤 입고지 변경·사용 중지를 하세요.',
     );
   }
+  const contact = phone(data.phone),
+    address = text(data.address ?? '', '주소', 400, kind === 'merchant');
+  // What couriers see before accepting must not give the street address away.
+  const area =
+    kind === 'merchant' ? text(data.area ?? '', '픽업 동네', 60, false) : '';
+  const shown = area.replace(/[\s()-]/g, '');
+  ensure(
+    !shown ||
+      (!shown.includes(contact.replace('+', '')) &&
+        !shown.includes(address.replace(/[\s()-]/g, ''))),
+    '공개 이름과 동네에 상세 주소나 전화번호를 적지 마세요.',
+  );
+  const [lat, lon] = kind === 'merchant' ? spot(data) : [null, null];
   const result = await statement(
-    `INSERT INTO partners (id,kind,name,phone,address,hubId,vehicle,capacity,available,active) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,phone=excluded.phone,address=excluded.address,hubId=excluded.hubId,vehicle=excluded.vehicle,capacity=excluded.capacity,available=excluded.available,active=excluded.active WHERE ((excluded.hubId IS partners.hubId AND excluded.active=1) OR NOT EXISTS (SELECT 1 FROM orders WHERE driverId=partners.id AND status IN ('assigned','picked_up','arrived','issue'))) AND excluded.capacity>=COALESCE((SELECT SUM(boxes) FROM orders WHERE driverId=partners.id AND status IN ('assigned','picked_up','arrived','issue')),0)`,
+    `INSERT INTO partners (id,kind,name,phone,address,hubId,vehicle,capacity,available,active,area,lat,lon) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,phone=excluded.phone,address=excluded.address,hubId=excluded.hubId,vehicle=excluded.vehicle,capacity=excluded.capacity,available=excluded.available,active=excluded.active,area=excluded.area,lat=excluded.lat,lon=excluded.lon WHERE ((excluded.hubId IS partners.hubId AND excluded.active=1) OR NOT EXISTS (SELECT 1 FROM orders WHERE driverId=partners.id AND status IN ('assigned','picked_up','arrived','issue'))) AND excluded.capacity>=COALESCE((SELECT SUM(boxes) FROM orders WHERE driverId=partners.id AND status IN ('assigned','picked_up','arrived','issue')),0)`,
     partnerId,
     kind,
     text(data.name, '이름', 100),
-    phone(data.phone),
-    text(data.address ?? '', '주소', 400, kind === 'merchant'),
+    contact,
+    address,
     hubId,
     text(data.vehicle ?? '', '차량', 100, false),
     number(data.capacity ?? 100, '적재 가능 박스', 1, 3000, true),
     data.available === false ? 0 : 1,
     data.active === false ? 0 : 1,
+    area,
+    lat,
+    lon,
   ).run();
   ensure(
     result.meta.changes === 1,

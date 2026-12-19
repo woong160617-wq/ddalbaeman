@@ -13,6 +13,7 @@ import { StartGuide, PracticeView } from '../features/start/guide';
 import { FleetView } from '../features/robots/board';
 import { DriverLimit } from '../features/sharing/driver-limit';
 import { DriverHome } from '../features/mobile/driver-home';
+import { PlaceField } from '../features/admin/place-field';
 import { blockedText, carryLabels } from '../domain/dispatch';
 import { SpaceForm } from '../features/sharing/portal';
 import { Overview } from '../features/dashboard/overview';
@@ -118,16 +119,29 @@ for (const code of codes) {
       <LocaleProvider initialLocale={code} initialMessages={messages}>
         <DriverLimit partner={partner} refresh={async () => {}} />
         <DriverHome
-          orders={[job('heavy', 30), job('light', 2)]}
+          orders={[
+            job('heavy', 30),
+            { ...job('light', 2), pickupArea: 'East Gate' },
+          ]}
           hubs={[]}
           partner={partner}
           onOpen={noOp}
           onClaim={noOp}
           onNavigate={noOp}
         />
+        <PlaceField value={null} onChange={noOp} />
+        <PlaceField value={{ lat: 23.12, lon: 113.99 }} onChange={noOp} />
       </LocaleProvider>,
     );
+    assert.ok(html.includes(escape(tr('픽업 동네')) + ' · East Gate'));
+    assert.ok(html.includes('23.12, 113.99'));
     for (const label of [
+      '내 위치에서 가까운 일감부터 보기',
+      '내 위치는 이 휴대폰 안에서만 쓰고 서버로 보내지 않습니다.',
+      '저장된 위치 없음',
+      '약 1km 단위로 저장됨',
+      '현재 위치로 설정',
+      '위치 지우기',
       '어떻게 이동하나요?',
       ...Object.values(carryLabels),
       '추천',

@@ -60,6 +60,10 @@ export async function prepareOrder(
     customerAddress = text(data.customerAddress, '고객 주소', 400);
   const currency = parseCurrency(data.currency ?? 'KRW');
   const reference = `DB-${stamp.slice(2, 10).replaceAll('-', '')}-${requestId.slice(0, 8).toUpperCase()}`;
+  const pickupAddress = text(data.pickupAddress, '픽업 주소', 400);
+  // The neighbourhood and coarse position belong to the registered pickup
+  // address only. Another address typed for this order stays undisclosed.
+  const registered = pickupAddress === merchant.address;
   const order: Order = {
     id: requestId,
     reference,
@@ -68,7 +72,7 @@ export async function prepareOrder(
     customerName,
     customerPhone,
     customerAddress,
-    pickupAddress: text(data.pickupAddress, '픽업 주소', 400),
+    pickupAddress,
     pickupPhone: phone(data.pickupPhone),
     hubId,
     driverId: null,
@@ -89,6 +93,9 @@ export async function prepareOrder(
     receivedCount: 0,
     issue: '',
     lastMutation: id(),
+    pickupArea: registered ? merchant.area || '' : '',
+    pickupLat: registered ? (merchant.lat ?? null) : null,
+    pickupLon: registered ? (merchant.lon ?? null) : null,
   };
   const credit = await creditPayload(data, merchant.id),
     gate = creditGate(order, credit.hash);

@@ -5,6 +5,9 @@ import {
   carryMode,
   carryRoom,
   chooseDriver,
+  coarse,
+  distanceKm,
+  place,
   heldLoad,
   rankOffers,
 } from '../domain/dispatch';
@@ -239,5 +242,71 @@ void test('automatic assignment: same pickup, then free room, then fewer jobs', 
       driver('bike', { mode: 'bike' }),
     ])!.id,
     'bike',
+  );
+});
+
+void test('nearby jobs: distance counts for people on foot, places stay coarse', () => {
+  assert.ok(
+    Math.abs(distanceKm({ lat: 0, lon: 0 }, { lat: 1, lon: 0 }) - 111.19) < 0.1,
+  );
+  assert.equal(distanceKm({ lat: 23, lon: 113 }, { lat: 23, lon: 113 }), 0);
+  assert.equal(coarse(37.56789), 37.57);
+  assert.equal(coarse(-122.4194), -122.42);
+  assert.deepEqual(place(0, 0), { lat: 0, lon: 0 });
+  for (const bad of [
+    [91, 0],
+    [0, 181],
+    ['1', 2],
+    [null, 2],
+    [NaN, 2],
+  ])
+    assert.equal(place(bad[0], bad[1]), null);
+  const here = { lat: 23, lon: 113.3 };
+  const offers = [
+    job('far', 'M1', { deadline: at(200), pickupLat: 23.2, pickupLon: 113.3 }),
+    job('near', 'M2', { deadline: at(400), pickupLat: 23, pickupLon: 113.305 }),
+    job('unknown', 'M3', { deadline: at(300) }),
+  ];
+  const order = (mode: string, from: typeof here | null, hub = from) =>
+    rankOffers({
+      driver: { id: 'D', capacity: 100, mode },
+      offers,
+      orders: [],
+      now,
+      from,
+      hub,
+    });
+  // Without a position nothing changes: the earliest deadline leads.
+  assert.deepEqual(
+    order('walk', null).map((r) => [r.order.id, r.km]),
+    [
+      ['far', null],
+      ['unknown', null],
+      ['near', null],
+    ],
+  );
+  // On foot, 22 km away is hours of walking; a job with no known place is not
+  // pushed down for that.
+  const walking = order('walk', here);
+  assert.deepEqual(
+    walking.map((r) => r.order.id),
+    ['unknown', 'near', 'far'],
+  );
+  const near = walking.find((r) => r.order.id === 'near')!,
+    far = walking.find((r) => r.order.id === 'far')!;
+  assert.ok(near.reasons.includes('near') && !far.reasons.includes('near'));
+  // About 0.5 km there and 0.5 km on to the hub, stretched for real streets.
+  assert.ok(near.km! > 1.2 && near.km! < 1.5, String(near.km));
+  assert.ok(far.km! > 55 && far.km! < 60, String(far.km));
+  assert.equal(walking.find((r) => r.order.id === 'unknown')!.km, null);
+  // By car the same distance is about two hours: the earlier deadline of the
+  // far job still puts it ahead of the near one.
+  assert.deepEqual(
+    order('car', here).map((r) => r.order.id),
+    ['unknown', 'far', 'near'],
+  );
+  // Without a hub position only the way to the pickup is counted.
+  assert.ok(
+    order('walk', here, null).find((r) => r.order.id === 'near')!.km! < 0.8,
   );
 });

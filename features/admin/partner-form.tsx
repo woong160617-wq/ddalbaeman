@@ -11,6 +11,8 @@ import { Switch } from '@/components/ui/switch';
 import { Choice, Field, Feedback } from '@/components/shared/controls';
 import { post, message } from '@/lib/api';
 import type { Hub, Partner } from '@/domain/types';
+import { place } from '@/domain/dispatch';
+import { PlaceField } from './place-field';
 export function PartnerForm({
   partner,
   kind,
@@ -30,6 +32,8 @@ export function PartnerForm({
       name: partner?.name || '',
       phone: partner?.phone || '',
       address: partner?.address || '',
+      area: partner?.area || '',
+      place: place(partner?.lat, partner?.lon),
       hubId: partner?.hubId || hubs.find((h) => h.active)?.id || '',
       vehicle: partner?.vehicle || '',
       capacity: partner?.capacity || 100,
@@ -64,8 +68,11 @@ export function PartnerForm({
             e.preventDefault();
             setBusy(true);
             try {
+              const { place: spot, ...fields } = form;
               await post('/api/directory/partners', {
-                ...form,
+                ...fields,
+                lat: spot?.lat ?? null,
+                lon: spot?.lon ?? null,
                 ...(partner ? { id: partner.id } : {}),
               });
               await onSaved();
@@ -103,6 +110,28 @@ export function PartnerForm({
                   onChange={(e) =>
                     setForm({ ...form, address: e.target.value })
                   }
+                />
+              </Field>
+            )}
+            {!isDriver && (
+              <Field label={tr('픽업 동네')}>
+                <input
+                  maxLength={60}
+                  value={form.area}
+                  onChange={(e) => setForm({ ...form, area: e.target.value })}
+                />
+                <small>
+                  {tr(
+                    '수락 전에 기사에게 보이는 동네 이름입니다. 상세 주소는 적지 마세요.',
+                  )}
+                </small>
+              </Field>
+            )}
+            {!isDriver && (
+              <Field label={tr('대략 위치')}>
+                <PlaceField
+                  value={form.place}
+                  onChange={(spot) => setForm({ ...form, place: spot })}
                 />
               </Field>
             )}

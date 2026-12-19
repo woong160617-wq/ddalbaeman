@@ -166,7 +166,99 @@ export async function testDispatch({ request, base, join }) {
     ).error,
     /기사가 없습니다/,
   );
+
+  // Neighbourhood and coarse position: shown before accepting, never the address.
+  const shop = (extra = {}, expected = 200) =>
+    request(
+      'admin',
+      '/api/directory/partners',
+      'POST',
+      {
+        kind: 'merchant',
+        name: 'dispatch-shop',
+        phone: '01055556666',
+        address: 'PRIVATE 12 Market Road',
+        hubId,
+        area: 'East Gate',
+        lat: 23.123456,
+        lon: 113.987654,
+        ...extra,
+      },
+      expected,
+    );
+  await shop({ lon: undefined }, 400);
+  await shop({ lat: 91 }, 400);
+  await shop({ area: 'PRIVATE 12 Market Road' }, 400);
+  await shop({ area: 'call 01055556666' }, 400);
+  const shopId = (await shop()).id;
+  await join('dispatch-shop', shopId);
+  const listed = (await request('admin', '/api/workspace')).partners.find(
+    (p) => p.id === shopId,
+  );
+  assert.deepEqual(
+    [listed.area, listed.lat, listed.lon],
+    ['East Gate', 23.12, 113.99],
+  );
+  // Couriers carry no public area or position of their own.
+  await request('admin', '/api/directory/partners', 'POST', {
+    ...profile('dispatch-rider', 12),
+    id: rider,
+    area: 'ignored',
+    lat: 1,
+    lon: 1,
+  });
+  const riderRow = await own('dispatch-rider');
+  assert.deepEqual(
+    [riderRow.area, riderRow.lat, riderRow.mode],
+    ['', null, 'bike'],
+  );
+  await request('admin', '/api/directory/hubs', 'POST', {
+    id: hubId,
+    name: '배차 시험 센터',
+    company: '시험 특송',
+    address: '배차 시험 주소',
+    phone: '01000000000',
+    cutoff: '22:00',
+    timezone: 'Asia/Seoul',
+    lat: 23.004,
+    lon: 113.296,
+  });
+  const order = async (pickupAddress) =>
+    (
+      await request('dispatch-shop', '/api/orders', 'POST', {
+        ...base,
+        merchantId: shopId,
+        saveCustomer: false,
+        hubId,
+        deadline: soon(180),
+        pickupAt: soon(-1),
+        boxes: 1,
+        weight: 1,
+        pickupAddress,
+        requestId: uuid(),
+      })
+    ).id;
+  const known = await order('PRIVATE 12 Market Road'),
+    typed = await order('PRIVATE other dock');
+  const seen = await request('dispatch-walker', '/api/workspace?compact=1');
+  const offer = (id) => seen.orders.find((o) => o.id === id);
+  assert.deepEqual(
+    [offer(known).pickupArea, offer(known).pickupLat, offer(known).pickupLon],
+    ['East Gate', 23.12, 113.99],
+  );
+  // Another address typed for one order is not the registered place.
+  assert.deepEqual(
+    [offer(typed).pickupArea, offer(typed).pickupLat],
+    ['', null],
+  );
+  for (const id of [known, typed]) {
+    assert.equal(offer(id).pickupAddress, '');
+    assert.equal(offer(id).pickupPhone, '');
+  }
+  assert.ok(!JSON.stringify(seen).includes('PRIVATE'));
+  const place = seen.hubs.find((h) => h.id === hubId);
+  assert.deepEqual([place.lat, place.lon], [23, 113.3]);
   console.log(
-    'PASS: carrying limits on foot, by transit and bike, clear refusals, one-stop bundles and load-balanced automatic assignment.',
+    'PASS: carrying limits on foot, by transit and bike, clear refusals, one-stop bundles, load-balanced automatic assignment and coarse pickup places.',
   );
 }

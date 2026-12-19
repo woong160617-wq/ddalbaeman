@@ -12,6 +12,8 @@ import { Switch } from '@/components/ui/switch';
 import { Choice, Empty, Field, Feedback } from '@/components/shared/controls';
 import type { Hub, Workspace } from '@/domain/types';
 import { post, message } from '@/lib/api';
+import { place } from '@/domain/dispatch';
+import { PlaceField } from './place-field';
 export function HubManager({
   data,
   onUpdated,
@@ -140,6 +142,7 @@ export function HubForm({
       timezone: hub?.timezone || 'Asia/Seoul',
       active: hub?.active !== 0,
     }),
+    [spot, setSpot] = useState(() => place(hub?.lat, hub?.lon)),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false);
   return (
@@ -164,6 +167,8 @@ export function HubForm({
             try {
               await post('/api/directory/hubs', {
                 ...form,
+                lat: spot?.lat ?? null,
+                lon: spot?.lon ?? null,
                 ...(hub ? { id: hub.id } : {}),
               });
               await onSaved();
@@ -229,6 +234,9 @@ export function HubForm({
               />
             </Field>
           </div>
+          <Field label={tr('대략 위치')}>
+            <PlaceField value={spot} onChange={setSpot} />
+          </Field>
           <label className="check-label">
             <Switch
               checked={form.active}

@@ -3811,5 +3811,18 @@
   "어떻게 이동하나요?": "How do you travel?",
   "한 번에 도보·대중교통은 2박스·10kg, 자전거는 4박스·20kg, 오토바이·전동차는 8박스·40kg까지 받습니다. 맞는 일감부터 보여 줍니다.": "Per trip you can take up to 2 boxes / 10 kg on foot or by public transport, 4 boxes / 20 kg by bicycle, and 8 boxes / 40 kg by motorbike or e-scooter. Jobs that fit are shown first.",
   "내 이동 수단과 진행 중인 픽업에 맞는 일감부터 보여 줍니다.": "Jobs that fit how you travel and the pickups you already have are shown first.",
-  "추천": "Recommended"
+  "추천": "Recommended",
+  "픽업 동네": "Pickup neighbourhood",
+  "수락 전에 기사에게 보이는 동네 이름입니다. 상세 주소는 적지 마세요.": "The neighbourhood name drivers see before accepting. Do not enter the street address.",
+  "대략 위치": "Approximate location",
+  "현재 위치로 설정": "Use my current location",
+  "위치 지우기": "Clear location",
+  "약 1km 단위로 저장됨": "Saved to about 1 km",
+  "저장된 위치 없음": "No location saved",
+  "위치를 가져오지 못했습니다. 브라우저의 위치 권한을 확인하세요.": "Could not get the location. Check the location permission in your browser.",
+  "내 위치에서 가까운 일감부터 보기": "Show jobs near me first",
+  "내 위치는 이 휴대폰 안에서만 쓰고 서버로 보내지 않습니다.": "Your location is used only on this phone and is not sent to the server.",
+  "약 {0}km 이동": "about {0} km to travel",
+  "가까운 픽업": "Pickup nearby",
+  "위치 좌표를 확인하세요.": "Check the location coordinates."
 }

@@ -83,9 +83,56 @@ export function blocked(
   return '';
 }
 
-export type OfferReason = 'bundle' | 'pair' | 'ready' | 'urgent' | 'light';
+export interface Place {
+  lat: number;
+  lon: number;
+}
+/** Positions are stored on a 0.01 degree grid, roughly one kilometre. */
+export function coarse(value: number) {
+  return Math.round(value * 100) / 100;
+}
+export function place(lat: unknown, lon: unknown): Place | null {
+  return typeof lat === 'number' &&
+    typeof lon === 'number' &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lon) &&
+    Math.abs(lat) <= 90 &&
+    Math.abs(lon) <= 180
+    ? { lat, lon }
+    : null;
+}
+/** Great-circle distance in kilometres. */
+export function distanceKm(a: Place, b: Place) {
+  const rad = Math.PI / 180,
+    dLat = (b.lat - a.lat) * rad,
+    dLon = (b.lon - a.lon) * rad;
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+// Door-to-door speeds in km/h for turning a distance into minutes. Streets are
+// not straight lines, so distances are stretched by 30 %. Rough planning values.
+const speed: Record<CarryMode | '', number> = {
+  '': 25,
+  walk: 4.5,
+  transit: 15,
+  bike: 12,
+  motorbike: 25,
+  car: 25,
+};
+const winding = 1.3;
+
+export type OfferReason =
+  | 'bundle'
+  | 'pair'
+  | 'near'
+  | 'ready'
+  | 'urgent'
+  | 'light';
 export const reasonText: Record<OfferReason, string> = {
   bundle: '진행 중인 픽업과 같은 업체',
+  near: '가까운 픽업',
   pair: '같은 업체 일감이 더 있음',
   ready: '지금 픽업 가능',
   urgent: '마감 임박',
@@ -98,6 +145,8 @@ export interface Offer<T> {
   blocked: Blocked;
   reasons: OfferReason[];
   cost: number;
+  /** Estimated trip from the courier to the pickup and on to the hub, if known. */
+  km: number | null;
 }
 type OfferOrder = Pick<
   Order,
@@ -108,6 +157,8 @@ type OfferOrder = Pick<
   | 'deadline'
   | 'pickupAt'
   | 'createdAt'
+  | 'pickupLat'
+  | 'pickupLon'
 >;
 type HeldOrder = Pick<
   Order,
@@ -139,6 +190,8 @@ function spread(driverId: string, orderId: string) {
  * + twice the wait until the pickup is ready
  * - a quarter of the time the job has waited (at most 12 h), so none starves
  * + up to an hour for weight relative to the courier's limit
+ * + travel minutes from the courier to the pickup and on to the hub, when the
+ *   courier shares a position and the places have one
  * - 1.5 h when two open jobs share a merchant and both fit
  * + up to 20 min spread
  */
@@ -149,6 +202,8 @@ export function rankOffers<T extends OfferOrder>({
   now,
   jobsLeft = null,
   menu = 5,
+  from = null,
+  hub = null,
 }: {
   driver: Pick<Partner, 'id' | 'capacity' | 'mode'>;
   offers: T[];
@@ -158,6 +213,10 @@ export function rankOffers<T extends OfferOrder>({
   /** Remaining jobs today for a part-time courier, null when unlimited. */
   jobsLeft?: number | null;
   menu?: number;
+  /** The courier's own position. It stays on the phone; never sent anywhere. */
+  from?: Place | null;
+  /** Coarse position of the hub the jobs go to. */
+  hub?: Place | null;
 }): Offer<T>[] {
   const held = orders.filter(
     (o) => o.driverId === driver.id && heldStatuses.includes(o.status),
@@ -176,11 +235,18 @@ export function rankOffers<T extends OfferOrder>({
     const left = minutes(now, order.deadline),
       wait = Math.max(0, minutes(now, order.pickupAt)),
       age = clamp(-minutes(now, order.createdAt), 0, 720);
+    const pickup = place(order.pickupLat, order.pickupLon);
+    const approach = from && pickup ? distanceKm(from, pickup) * winding : null;
+    const km =
+      approach === null
+        ? null
+        : approach + (hub ? distanceKm(pickup!, hub) * winding : 0);
     let cost =
       clamp(left, 0, 1440) +
       2 * wait -
       age / 4 +
       (limit ? (order.weight / limit.kg) * 60 : 0) +
+      (km === null ? 0 : (km / speed[carryMode(driver.mode)]) * 60) +
       spread(driver.id, order.id) * 20;
     if (stops.has(order.merchantId)) reasons.push('bundle');
     else if (
@@ -198,10 +264,11 @@ export function rankOffers<T extends OfferOrder>({
       cost -= 90;
       reasons.push('pair');
     }
+    if (approach !== null && approach <= 1) reasons.push('near');
     if (wait === 0) reasons.push('ready');
     if (left <= 120) reasons.push('urgent');
     if (order.weight <= 5 && order.boxes <= 2) reasons.push('light');
-    return { order, pick: false, blocked: stop, reasons, cost };
+    return { order, pick: false, blocked: stop, reasons, cost, km };
   });
   ranked.sort(
     (a, b) =>

@@ -28,6 +28,9 @@ export interface Partner {
   capacity: number;
   dailyLimit?: number;
   mode?: string;
+  area?: string;
+  lat?: number | null;
+  lon?: number | null;
   todayJobs?: number;
   available: number;
   active: number;
@@ -43,6 +46,8 @@ export interface Hub {
   cutoff: string;
   timezone: string;
   active: number;
+  lat?: number | null;
+  lon?: number | null;
 }
 export interface Customer {
   id: string;
@@ -82,6 +87,9 @@ export interface Order {
   receivedCount: number;
   issue: string;
   lastMutation: string;
+  pickupArea?: string;
+  pickupLat?: number | null;
+  pickupLon?: number | null;
 }
 export interface OrderEvent {
   id: string;

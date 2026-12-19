@@ -57,6 +57,9 @@ export const hubs = sqliteTable('hubs', {
   cutoff: text().notNull(),
   timezone: text().notNull().default('Asia/Seoul'),
   active: integer().notNull().default(1),
+  // Coarse position (0.01 degree, about 1 km) for distance hints. Optional.
+  lat: real(),
+  lon: real(),
 });
 export const partners = sqliteTable(
   'partners',
@@ -72,6 +75,11 @@ export const partners = sqliteTable(
     dailyLimit: integer().notNull().default(0),
     // How the courier moves: '', walk, transit, bike, motorbike or car (domain/dispatch).
     mode: text().notNull().default(''),
+    // Merchants: neighbourhood name and coarse pickup position couriers may see
+    // before accepting. Never the street address.
+    area: text().notNull().default(''),
+    lat: real(),
+    lon: real(),
     available: integer().notNull().default(1),
     active: integer().notNull().default(1),
   },
@@ -135,6 +143,10 @@ export const orders = sqliteTable(
     receivedCount: integer().notNull().default(0),
     issue: text().notNull().default(''),
     lastMutation: text().notNull(),
+    // Copied from the merchant when the order uses its registered pickup address.
+    pickupArea: text().notNull().default(''),
+    pickupLat: real(),
+    pickupLon: real(),
   },
   (t) => [
     index('idx_orders_driver_day').on(t.driverId, t.assignedAt),

@@ -286,6 +286,18 @@
   margin: 10px 0;
   line-height: 1.5;
 }
+.near-jobs {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+}
+.near-jobs .btn {
+  justify-self: start;
+}
+.place-field {
+  display: grid;
+  gap: 8px;
+}
 .offer-reasons {
   display: flex;
   flex-wrap: wrap;

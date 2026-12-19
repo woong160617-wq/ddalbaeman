@@ -218,6 +218,13 @@
       "when": 1797690870084,
       "tag": "0030_carry_mode",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1797692299268,
+      "tag": "0031_coarse_places",
+      "breakpoints": true
     }
   ]
 }

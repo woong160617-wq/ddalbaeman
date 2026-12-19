@@ -3811,5 +3811,18 @@
   "어떻게 이동하나요?": "¿Cómo se desplaza?",
   "한 번에 도보·대중교통은 2박스·10kg, 자전거는 4박스·20kg, 오토바이·전동차는 8박스·40kg까지 받습니다. 맞는 일감부터 보여 줍니다.": "Por viaje puede aceptar hasta 2 cajas / 10 kg a pie o en transporte público, 4 cajas / 20 kg en bicicleta y 8 cajas / 40 kg en moto o vehículo eléctrico ligero. Primero se muestran los trabajos adecuados.",
   "내 이동 수단과 진행 중인 픽업에 맞는 일감부터 보여 줍니다.": "Primero se muestran los trabajos que encajan con su medio de transporte y sus recogidas en curso.",
-  "추천": "Recomendado"
+  "추천": "Recomendado",
+  "픽업 동네": "Barrio de recogida",
+  "수락 전에 기사에게 보이는 동네 이름입니다. 상세 주소는 적지 마세요.": "Nombre del barrio que ve el conductor antes de aceptar. No escriba la dirección exacta.",
+  "대략 위치": "Ubicación aproximada",
+  "현재 위치로 설정": "Usar mi ubicación actual",
+  "위치 지우기": "Borrar ubicación",
+  "약 1km 단위로 저장됨": "Guardada con precisión de 1 km aprox.",
+  "저장된 위치 없음": "Sin ubicación guardada",
+  "위치를 가져오지 못했습니다. 브라우저의 위치 권한을 확인하세요.": "No se pudo obtener la ubicación. Revise el permiso de ubicación del navegador.",
+  "내 위치에서 가까운 일감부터 보기": "Ver primero los trabajos cercanos",
+  "내 위치는 이 휴대폰 안에서만 쓰고 서버로 보내지 않습니다.": "Su ubicación solo se usa en este teléfono y no se envía al servidor.",
+  "약 {0}km 이동": "unos {0} km de trayecto",
+  "가까운 픽업": "Recogida cercana",
+  "위치 좌표를 확인하세요.": "Compruebe las coordenadas de ubicación."
 }
